@@ -38,7 +38,7 @@ skipped for bug fixes, small refactors, and operational tweaks.
 
 ```text
 AGENTS.md
-.ai/
+.harness/
   docs/
   skills/
   templates/
@@ -47,20 +47,20 @@ AGENTS.md
 ```
 
 - `AGENTS.md`: Root entrypoint for the agent
-- `.ai/docs/`: Shared workflow, policies, intake, architecture, and quality rules
-- `.ai/skills/`: Stack-specific guidance
-- `.ai/templates/`: Reusable task artifacts
-- `.ai/tasks/`: Task-level records and evidence
-- `.ai/decisions/`: Long-lived decisions and lessons
+- `.harness/docs/`: Shared workflow, policies, intake, architecture, and quality rules
+- `.harness/skills/`: Stack-specific guidance
+- `.harness/templates/`: Reusable task artifacts
+- `.harness/tasks/`: Task-level records and evidence
+- `.harness/decisions/`: Long-lived decisions and lessons
 
 ## Task Artifact Layout
 
-Task artifacts should live under `.ai/tasks/TSK-xxx/`.
+Task artifacts should live under `.harness/tasks/TSK-xxx/`.
 
 Typical structure:
 
 ```text
-.ai/tasks/
+.harness/tasks/
   TSK-001/
     task-intake.md
     story.md                # only when Needs Story = yes
@@ -69,7 +69,7 @@ Typical structure:
     review-checklist.md
 ```
 
-Use the matching files from `.ai/templates/` to create these artifacts.
+Use the matching files from `.harness/templates/` to create these artifacts.
 
 ## How The Harness Flows
 
@@ -90,12 +90,29 @@ flowchart TD
 ## Main Documents
 
 - [AGENTS.md](/Users/daitran_mac/Desktop/Work/Personal/ai-agent-orchestration/AGENTS.md): Entry guide and task loop
-- [.ai/docs/HARNESS.md](/Users/daitran_mac/Desktop/Work/Personal/ai-agent-orchestration/.ai/docs/HARNESS.md): Mental model, source hierarchy, growth rules
-- [.ai/docs/WORKFLOW.md](/Users/daitran_mac/Desktop/Work/Personal/ai-agent-orchestration/.ai/docs/WORKFLOW.md): Execution state machine
-- [.ai/docs/FEATURE_INTAKE.md](/Users/daitran_mac/Desktop/Work/Personal/ai-agent-orchestration/.ai/docs/FEATURE_INTAKE.md): Task classification and risk handling
-- [.ai/docs/POLICIES.md](/Users/daitran_mac/Desktop/Work/Personal/ai-agent-orchestration/.ai/docs/POLICIES.md): Guardrails and human gates
-- [.ai/docs/ARCHITECTURE.md](/Users/daitran_mac/Desktop/Work/Personal/ai-agent-orchestration/.ai/docs/ARCHITECTURE.md): How to find the right change surface
-- [.ai/docs/SKILL_CONTRACT.md](/Users/daitran_mac/Desktop/Work/Personal/ai-agent-orchestration/.ai/docs/SKILL_CONTRACT.md): How architecture output maps to specialized skills
+- [.harness/docs/HARNESS.md](/Users/daitran_mac/Desktop/Work/Personal/ai-agent-orchestration/.harness/docs/HARNESS.md): Mental model, source hierarchy, growth rules
+- [.harness/docs/WORKFLOW.md](/Users/daitran_mac/Desktop/Work/Personal/ai-agent-orchestration/.harness/docs/WORKFLOW.md): Execution state machine
+- [.harness/docs/FEATURE_INTAKE.md](/Users/daitran_mac/Desktop/Work/Personal/ai-agent-orchestration/.harness/docs/FEATURE_INTAKE.md): Task classification and risk handling
+- [.harness/docs/POLICIES.md](/Users/daitran_mac/Desktop/Work/Personal/ai-agent-orchestration/.harness/docs/POLICIES.md): Guardrails and human gates
+- [.harness/docs/ARCHITECTURE.md](/Users/daitran_mac/Desktop/Work/Personal/ai-agent-orchestration/.harness/docs/ARCHITECTURE.md): How to find the right change surface
+- [.harness/docs/SKILL_CONTRACT.md](/Users/daitran_mac/Desktop/Work/Personal/ai-agent-orchestration/.harness/docs/SKILL_CONTRACT.md): How architecture output maps to specialized skills
+
+## Install Into Another Repo
+
+Use the installer script from this repository:
+
+```bash
+./scripts/install-harness.sh --target /path/to/project --dry-run
+./scripts/install-harness.sh --target /path/to/project
+```
+
+Useful options:
+
+- `--dry-run`: preview copied files without writing anything
+- `--force`: overwrite existing `AGENTS.md` and `.harness/*`
+- `--skip-existing`: skip any files that already exist in the target
+
+Default behavior is safe: existing files are skipped unless `--force` is used.
 
 ## Current Direction
 

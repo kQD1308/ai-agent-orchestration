@@ -1,6 +1,6 @@
 # Agent Operating Guide
 
-This repository stores a reusable single-agent harness under `.ai/`.
+This repository stores a reusable single-agent harness under `.harness/`.
 
 The current job of the agent is to follow that harness: classify each request,
 surface missing assumptions, debate important tradeoffs with the human,
@@ -12,33 +12,33 @@ and validation.
 Read in this order:
 
 1. `README.md` for repository purpose and status.
-2. `.ai/docs/HARNESS.md` for the human-agent operating model.
-3. `.ai/docs/WORKFLOW.md` for the execution state machine.
+2. `.harness/docs/HARNESS.md` for the human-agent operating model.
+3. `.harness/docs/WORKFLOW.md` for the execution state machine.
 4. The user request, spec, logs, or failing artifact, when one exists.
-5. `.ai/docs/FEATURE_INTAKE.md` before turning the request into work.
-6. `.ai/docs/POLICIES.md` for guardrails and confirmation rules.
-7. `.ai/docs/ARCHITECTURE.md` before non-trivial analysis or edits.
-8. `.ai/docs/SKILL_CONTRACT.md` to resolve the primary and supporting skills.
-9. The matching specialized `SKILL.md` in `.ai/skills/`.
-10. `.ai/docs/TEST_MATRIX.md` and `.ai/docs/QUALITY.md` before closing work.
+5. `.harness/docs/FEATURE_INTAKE.md` before turning the request into work.
+6. `.harness/docs/POLICIES.md` for guardrails and confirmation rules.
+7. `.harness/docs/ARCHITECTURE.md` before non-trivial analysis or edits.
+8. `.harness/docs/SKILL_CONTRACT.md` to resolve the primary and supporting skills.
+9. The matching specialized `SKILL.md` in `.harness/skills/`.
+10. `.harness/docs/TEST_MATRIX.md` and `.harness/docs/QUALITY.md` before closing work.
 
-Use `.ai/templates/` and `.ai/tasks/` when the task needs written artifacts.
+Use `.harness/templates/` and `.harness/tasks/` when the task needs written artifacts.
 
 ## Task Loop
 
 For every task:
 
-1. Classify the request with `.ai/docs/FEATURE_INTAKE.md`.
+1. Classify the request with `.harness/docs/FEATURE_INTAKE.md`.
 2. State the current assumptions, missing information, and likely tradeoffs.
-3. Use `.ai/docs/POLICIES.md` to determine what must be clarified or confirmed.
+3. Use `.harness/docs/POLICIES.md` to determine what must be clarified or confirmed.
 4. Confirm task framing with the human before consuming unclear assumptions.
 5. Identify the affected architecture layer, stack, and execution path.
-6. Use `.ai/docs/SKILL_CONTRACT.md` to resolve the primary and supporting skills.
+6. Use `.harness/docs/SKILL_CONTRACT.md` to resolve the primary and supporting skills.
 7. Read the selected specialized skill before execution.
 8. Work only inside the selected lane: `tiny`, `normal`, or `high-risk`.
 9. Use a `story` step for feature work and behavior-shaping changes.
 10. For non-trivial work, create or update the relevant task artifacts.
-11. Validate using the selected skill and `.ai/docs/TEST_MATRIX.md`.
+11. Validate using the selected skill and `.harness/docs/TEST_MATRIX.md`.
 12. Before finishing, ask:
    - Did The Source Of Truth Change?
    - Did Validation Expectations Change?
@@ -50,7 +50,7 @@ For every task:
 
 Agents may update directly:
 
-- Task-level artifacts under `.ai/tasks/`
+- Task-level artifacts under `.harness/tasks/`
 - Validation notes and evidence
 - Small clarifications tied to the current task
 - Stack-specific guidance that is clearly incomplete or incorrect

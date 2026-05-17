@@ -54,16 +54,16 @@ Those should appear only when the work actually needs them.
 User Request, Spec, Logs, Or Failing Artifact
   Input Material For The Current Task
 
-.ai/docs/*
+.harness/docs/*
   Shared Workflow, Policies, And Execution Rules
 
-.ai/skills/*
+.harness/skills/*
   Stack-Specific Guidance For Analysis, Execution, And Validation
 
-.ai/tasks/*
+.harness/tasks/*
   Task-Level Artifacts And Working Evidence
 
-.ai/decisions/*
+.harness/decisions/*
   Long-Lived Decisions And Repeated Lessons
 ```
 
@@ -71,17 +71,17 @@ Before implementation, the harness defines how work should be framed and
 validated. After implementation, task artifacts and validation evidence become
 the living record of what happened.
 
-Skill routing lives under `.ai/docs/SKILL_CONTRACT.md`. Specialized execution
-guidance lives under `.ai/skills/*/SKILL.md`.
+Skill routing lives under `.harness/docs/SKILL_CONTRACT.md`. Specialized execution
+guidance lives under `.harness/skills/*/SKILL.md`.
 
 ## Task Artifact Layout
 
-When a task needs written artifacts, store them under `.ai/tasks/TSK-xxx/`.
+When a task needs written artifacts, store them under `.harness/tasks/TSK-xxx/`.
 
 Typical structure:
 
 ```text
-.ai/tasks/
+.harness/tasks/
   TSK-001/
     task-intake.md
     story.md                # only when Needs Story = yes
@@ -90,7 +90,7 @@ Typical structure:
     review-checklist.md
 ```
 
-These files should be created from `.ai/templates/` and only when the task
+These files should be created from `.harness/templates/` and only when the task
 actually needs them.
 
 ## Intake Lifecycle
