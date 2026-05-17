@@ -25,7 +25,9 @@ refactors, and operational changes.
 - `confirm`: get human confirmation on task framing before deeper execution.
 - `analyze`: inspect the codebase, architecture layer, and execution path.
 - `story`: define scope and expected behavior for feature-like changes.
-- `plan`: write a short execution plan before editing.
+- `plan`: write a short execution plan before editing. If the work is too large,
+  crosses multiple boundaries, or cannot be validated credibly in one pass,
+  decompose it into smaller task slices first.
 - `execute`: make the smallest change that solves the task.
 - `validate`: run the relevant checks and record evidence.
 - `review`: inspect for regressions, policy compliance, and missing follow-up work.
@@ -39,5 +41,8 @@ refactors, and operational changes.
   tiny, unambiguous edits.
 - Tiny wording or formatting changes can skip a written plan if the user
   explicitly wants a quick edit.
+- Large, multi-boundary, or hard-to-validate work should be decomposed before
+  execution. Each slice should have one primary boundary, a narrow scope, and
+  its own validation path.
 - High-risk or multi-file changes should never skip `clarify-debate`, `confirm`,
   `plan`, or `validate`.
