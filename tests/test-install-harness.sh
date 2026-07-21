@@ -60,4 +60,54 @@ mkdir -p "$dry"
 [[ ! -e "$dry/.harness" ]]
 [[ ! -e "$dry/.gitignore" ]]
 
-echo "installer core, detected, full, merge, backup, and dry-run modes passed"
+bootstrap="$root/scripts/install.sh"
+archive_parent="$temp/archive-parent"
+archive_source="$archive_parent/ai-agent-orchestration-main"
+archive="$temp/source.tar.gz"
+mkdir -p "$archive_source"
+rsync -a --exclude '.git/' "$root/" "$archive_source/"
+tar -czf "$archive" -C "$archive_parent" "$(basename "$archive_source")"
+
+fake_bin="$temp/fake-bin"
+mkdir -p "$fake_bin"
+cat >"$fake_bin/curl" <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+
+output=""
+url=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --output)
+      output="${2:-}"
+      shift 2
+      ;;
+    https://*)
+      url="$1"
+      shift
+      ;;
+    *)
+      shift
+      ;;
+  esac
+done
+[[ -n "$output" ]]
+[[ "$url" == "https://github.com/kQD1308/ai-agent-orchestration/archive/refs/heads/main.tar.gz" ]]
+cp "$FAKE_ARCHIVE" "$output"
+EOF
+chmod +x "$fake_bin/curl"
+
+remote_target="$temp/remote-target"
+bootstrap_tmp="$temp/bootstrap-tmp"
+mkdir -p "$remote_target" "$bootstrap_tmp"
+(
+  cd "$remote_target"
+  PATH="$fake_bin:$PATH" FAKE_ARCHIVE="$archive" TMPDIR="$bootstrap_tmp" \
+    bash -s -- --profile core <"$bootstrap" >/dev/null
+)
+[[ -f "$remote_target/AGENTS.md" ]]
+[[ -f "$remote_target/.harness/skills/engineering-execution/SKILL.md" ]]
+[[ ! -e "$remote_target/.harness/skills/backend-drf" ]]
+[[ -z "$(find "$bootstrap_tmp" -mindepth 1 -maxdepth 1 -print -quit)" ]]
+
+echo "installer core, detected, full, merge, backup, dry-run, and remote bootstrap modes passed"
