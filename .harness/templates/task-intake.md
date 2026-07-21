@@ -4,19 +4,39 @@
 
 -
 
+## Request Mode
+
+- advisory | review | implementation | operation
+
 ## Task Type
 
-- feature | bugfix | refactor | infra-ops
+- feature | bugfix | refactor | infra-ops | docs-tooling | not-applicable
 
-## Likely Stack
+## Observable Outcome
 
-- backend | frontend | mobile | infra | mixed
+-
 
-## Risk Lane
+## Work Shape
 
-- tiny | normal | high-risk
+- bounded | durable | decomposed-parent
 
-## Constraints
+## Primary Boundary And Likely Stack
+
+-
+
+## Decomposition Decision
+
+- not-needed | required, because ...
+
+## Human Judgment Decision
+
+- not-needed | required, because ...
+
+## Proof Decision
+
+- quick | focused | operational
+
+## Constraints And Non-Goals
 
 -
 
@@ -24,14 +44,6 @@
 
 -
 
-## Success Criteria
-
--
-
-## Needs Story
-
-- yes | no
-
-## Next Step
+## Next State
 
 -

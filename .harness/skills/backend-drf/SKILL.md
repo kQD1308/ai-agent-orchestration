@@ -1,51 +1,51 @@
-# Backend DRF Skill
+---
+name: backend-drf
+description: Implement and review Django and Django REST Framework APIs, applications, workers, management commands, serializers, models, services, and tests. Use only when the affected workspace has high-confidence Django or DRF dependency and code evidence; do not use for generic Python or unrelated backend services.
+---
 
-## When To Use
+# Backend DRF
 
-Use this skill for Django and Django REST Framework backend services, APIs,
-workers, management commands, and test suites.
+## Required Inputs
 
-## Stack Signals
+- Confirmed outcome and affected Django workspace.
+- Runtime path from request, job, or command entrypoint.
+- Relevant model, serializer, view, service, task, and test conventions.
+- Migration, transaction, cache, queue, and permission impact.
 
-- `pyproject.toml`
-- `manage.py`
-- `requirements.txt`
-- `poetry.lock`
-- Django apps, DRF serializers, viewsets, models, tasks, or management commands
+## MUST Rules
 
-## Planning Focus
+- Preserve the repository's Django and DRF conventions.
+- Validate untrusted request and command input at the boundary.
+- Keep authorization and object-access rules explicit and covered by negative proof.
+- Keep transaction, migration, and async side effects explicit.
+- Put stable business rules in the repository's established domain or service
+  boundary rather than duplicating them across views or serializers.
+- Add request-, job-, or command-level proof when unit proof cannot establish
+  the changed behavior.
 
-- Identify the primary Django or DRF boundary that owns the work
-- Trace the runtime path from request or job entrypoint to the affected module
-- Confirm the nearest tests or checks
-- Note any schema, migration, cache, queue, or background-job impact
+## SHOULD Rules
 
-## Implementation Rules
+- Prefer the narrowest owning Django app and local fix.
+- Use serializer-first validation and viewset CRUD only when they fit the behavior.
+- Separate request mapping, orchestration, stable rules, and persistence when
+  combining them would create multiple responsibilities.
+- Check query shape and shared serializer behavior when list or relation access changes.
 
-- Preserve framework conventions already in use
-- Keep behavior changes explicit
-- Prefer the narrowest backend boundary that solves the task cleanly
-- Avoid broad refactors while fixing a narrow backend issue
-- Prefer serializer-first validation and viewset-first CRUD patterns when they fit the task
-- Keep serializers, services, jobs, and persistence concerns from bleeding into one another without reason
+## Validation
 
-## Validation Commands
+Discover commands from the repository. Run the nearest tests plus lint, type,
+schema, migration, or request checks already required by the changed surface.
+State explicitly when database, queue, cache, provider, or production-like
+proof is unavailable.
 
-- Run the nearest project test command such as `pytest`
-- Run lint or type checks only when they are already part of the normal workflow
-- Add request-level or job-level proof when unit proof alone is too weak for the changed path
+## Reject When
 
-## Review Checklist
+- The fix addresses only a controller symptom while the known root cause remains.
+- Permission, migration, transaction, or async behavior changed without matching proof.
+- A workflow endpoint was forced into generic CRUD at the cost of clear behavior.
+- Applicable hard execution rules remain unresolved.
 
-- Request handling or job flow is still correct
-- Edge cases and error paths were considered
-- Shared business rules still behave correctly
-- Changed code has credible validation evidence
+## Output Contract
 
-## Common Risks
-
-- Hidden shared behavior in serializers, services, or helpers
-- Cache or async side effects
-- Migrations or data assumptions
-- Fixing the symptom in the controller while the root cause lives deeper in the backend path
-- Treating a DRF workflow endpoint like generic CRUD when it needs custom behavior
+Report the affected Django boundary, execution path, file responsibilities,
+applicable rules, proof coverage, and remaining backend risk.

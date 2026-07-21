@@ -1,144 +1,102 @@
-# Feature Intake
+# Task Intake
 
-Every request enters the intake gate before analysis or implementation.
+Use intake to choose the smallest credible workflow without silently consuming
+important assumptions. The human provides intent; the harness classifies the
+request.
 
-The human does not need to classify the task. The harness does.
+## Classification Axes
 
-## Intake Flow
+Classify each axis independently:
 
-```text
-User Request
-  -> Classify Task Type
-  -> Identify Likely Stack
-  -> Run Risk Checklist
-  -> Choose Risk Lane
-  -> Restate Assumptions And Unknowns
-  -> Confirm Framing Before Deeper Execution
-```
+1. Request mode.
+2. Engineering task type, when code or repository behavior will change.
+3. Work shape and decomposition need.
+4. Affected boundary and likely stack.
+5. Human-judgment triggers.
+6. Required proof strength.
 
-Do not jump from the raw request straight into code changes.
+## Request Modes
 
-## Classification Order
-
-Classify every request across these axes:
-
-1. Task Type
-2. Likely Stack
-3. Risk Lane
-
-## Task Types
-
-Use task type to decide what kind of framing is needed before choosing the risk
-lane.
-
-| Type | Use When | Expected Handling |
+| Mode | Use when | Mutation authority |
 | --- | --- | --- |
-| Feature | Adding new behavior, screens, endpoints, or capabilities | Require `story`, confirm scope, define what is out of scope |
-| Bugfix | Correcting behavior that is wrong today | Clarify expected behavior, focus on root cause and proof of correction |
-| Refactor | Improving structure without intended behavior change | Define unchanged behavior, keep blast radius narrow, validate contract stability |
-| Infra-Ops | Changing delivery, deployment, CI, runtime, or environment behavior | Identify environment, clarify rollout and rollback, use stronger confirmation when risk is high |
+| `advisory` | Answer, explanation, diagnosis, design discussion, or plan | Read-only |
+| `review` | Inspect a diff, artifact, behavior, or implementation | Read-only unless fixes are explicitly requested |
+| `implementation` | Change code, docs, tests, or repository behavior | Confirmed task scope |
+| `operation` | Run or change build, release, deployment, runtime, or environment behavior | Confirmed operational scope |
 
-## Likely Stack
+## Engineering Task Types
 
-Identify the primary technical surface:
-
-- Backend
-- Frontend
-- Mobile
-- Infra
-- Mixed
-
-This determines which skill should be used after confirmation.
-
-## Risk Lanes
-
-### Tiny
-
-Use for low-risk docs, copy, naming, or isolated one-file edits.
-
-Requirements:
-
-- May skip full written artifacts
-- May use a short inline plan
-- May skip explicit confirm only when the task is truly unambiguous
-- Still record validation evidence when relevant
-
-### Normal
-
-Use for bounded work with controlled blast radius.
-
-Requirements:
-
-- Confirm framing before deeper execution
-- Create a short plan
-- Run relevant validation
-- Use `story` only when the task type requires it
-
-### High-Risk
-
-Use when the work can affect security, data, public contracts, or production
-behavior across multiple layers.
-
-Requirements:
-
-- Require explicit clarification and debate
-- Require explicit confirm before execution
-- Write a plan and risk note
-- Require stronger validation evidence
-- Record a decision when direction changes meaningfully
-
-## Risk Checklist
-
-Mark one flag for each item that applies:
-
-| Risk Flag | Applies When The Work Touches |
+| Type | Framing requirement |
 | --- | --- |
-| Auth | Login, logout, sessions, tokens, or identity flow |
-| Authorization | Roles, permissions, tenancy, or access boundaries |
-| Data Model | Schema, migration, deletion, retention, or uniqueness |
-| Audit-Security | Sensitive data, auditability, privacy, or security controls |
-| External System | Third-party services, queues, webhooks, or provider SDKs |
-| Public Contract | API shape, user-visible behavior, or shared interface contract |
-| Cross-Platform | Browser, mobile, desktop, shell, or platform-specific split |
-| Existing Behavior | Already-implemented behavior with regression risk |
-| Weak Proof | Missing or unclear validation around the affected area |
-| Multi-Layer | More than one technical layer changes at once |
-| Production Path | Deployment, runtime config, or release behavior |
+| `feature` | Observable behavior, included scope, non-goals, acceptance criteria |
+| `bugfix` | Reproduction or failure evidence, expected behavior, regression proof |
+| `refactor` | Unchanged contract, responsibility problem, stability proof |
+| `infra-ops` | Environment, rollout, rollback, operational proof |
+| `docs-tooling` | Intended consumer, authority boundary, consistency or executable contract proof |
 
-## Classification Guidance
+Advisory and review requests do not need to be forced into an engineering task
+type when no mutation is requested.
+
+## Work Shapes
+
+### Bounded
+
+Use when the outcome is cohesive, can finish in the current session, can be
+reviewed from the diff, and has a credible focused proof path. Keep the plan in
+working context.
+
+### Durable
+
+Use one tracked task plan when work spans sessions or agents, has meaningful
+dependencies, needs recovery steps, or cannot be resumed safely from the diff.
+
+### Decomposed Parent
+
+Create a parent and child tasks when the request has multiple independently
+valuable outcomes, multiple primary owners, ordered rollout boundaries, or no
+credible single-pass review and validation path.
+
+## Child Task Quality
+
+Each child task must have:
+
+- One observable outcome.
+- One primary boundary and owner.
+- Explicit scope and non-goals.
+- Dependencies and rollback boundary.
+- Acceptance criteria and independent proof.
+- One primary stack skill, with at most one supporting skill when necessary.
+
+Prefer vertical behavior slices. Foundation work is a separate task only when
+it creates a real prerequisite with its own contract and proof.
+
+## Risk And Judgment Triggers
+
+Surface flags for auth, authorization, data migration or loss, audit/security,
+public contracts, external systems, multi-layer behavior, production paths,
+weak proof, and difficult recovery.
+
+Flags inform human judgment and proof; they do not automatically require task
+artifacts or broad context. Human confirmation is required when intent,
+architecture direction, authority, rollback, or validation strength is not
+already explicit.
+
+## Intake Output
+
+At the end of intake, record or state:
 
 ```text
-0-1 Flags:
-  Tiny or Normal, based on code impact
-
-2-3 Flags:
-  Normal with stronger validation
-
-4+ Flags:
-  High-Risk
-
-Any hard gate:
-  High-Risk unless the human explicitly narrows scope
+Request Mode:
+Task Type:
+Observable Outcome:
+Work Shape: bounded | durable | decomposed-parent
+Primary Boundary:
+Likely Stack:
+Decomposition Decision:
+Human Judgment Decision:
+Proof Decision:
+Unknowns:
+Next State:
 ```
 
-Hard gates:
-
-- Auth
-- Authorization
-- Data loss or migration
-- Audit-Security
-- External System behavior
-- Removing or weakening validation requirements
-
-## Output
-
-At the end of intake, the agent should be able to say:
-
-```text
-Task Type: Bugfix
-Likely Stack: Backend
-Risk Lane: Normal
-Unknowns: Expected error handling for expired session.
-Needs Story: No
-Next Step: Clarify and confirm before analysis.
-```
+Do not create a durable artifact solely to store this output for a bounded task.

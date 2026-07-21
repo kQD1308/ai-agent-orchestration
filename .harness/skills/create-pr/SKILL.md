@@ -1,24 +1,24 @@
 ---
 name: create-pr
-description: Alias for sentry-skills:pr-writer. Use when users explicitly ask for "create-pr" or reference the legacy skill name. Redirects to the canonical PR writing workflow.
-risk: unknown
-source: community
+description: Draft or create a pull request from the current branch using repository conventions, final diff evidence, and actual validation results. Use only when the human explicitly requests PR content or PR creation; verify GitHub CLI access before remote mutation.
 ---
 
-# Alias: create-pr
+# Create Pull Request
 
-This skill name is kept for compatibility.
+Inspect repository instructions, branch history, final diff, task artifacts,
+and validation output. Describe the outcome, important changed surfaces,
+validation, residual risk, and unattempted work without overstating proof.
 
-Use `sentry-skills:pr-writer` as the canonical skill for creating and editing pull requests.
+## Remote Gate
 
-If invoked via `create-pr`, run the same workflow and conventions documented in `sentry-skills:pr-writer`.
+When creating a PR, verify `gh auth status` and repository access first. Do not
+push, change the base branch, or create a remote PR unless the request authorizes
+those actions.
 
-## Reliability Notes
+Write Markdown bodies to a temporary file and use `gh pr create --body-file`
+instead of passing complex content inline through the shell.
 
-1. Do not pass PR body inline via `--body "..."` when text contains markdown/backticks/angle brackets.
-Always write content to a file and use `--body-file` to avoid shell parsing errors.
+## Output
 
-2. Validate GitHub CLI auth/repo access before creating PR:
-- `gh auth status`
-- `gh repo view <owner>/<repo>`
-If either fails, stop and request re-auth or correct account permissions.
+For a draft request, return the title and body only. For remote creation, report
+the PR URL, base and head branches, and any validation or access limitation.

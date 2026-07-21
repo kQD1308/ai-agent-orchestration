@@ -1,33 +1,31 @@
-# Test Evidence
+# Validation Evidence
 
-## Proof Level
+## Proof Decision
 
 - quick | focused | operational
 
-## Primary Boundary
+## Observable Outcome And Boundary
 
 -
 
-## Commands Run
+## Evidence
 
-- 
+| Command, Check, Or Interaction | Result | Behavior Covered | Environment Or Fixture |
+| --- | --- | --- | --- |
+| | | | |
 
-## Results
+## Failed Checks And Corrections
 
-- 
+-
 
-## Coverage
+## Skipped Proof
 
-- 
+- Check and concrete reason:
 
-## Manual Checks
+## Residual Unproven Behavior
 
-- 
+-
 
-## Skipped Checks
+## Parent Integration Evidence
 
-- 
-
-## Residual Risk
-
-- 
+- Not applicable | evidence across child outcomes

@@ -24,6 +24,11 @@
 
 - 
 
+## Validation And Reversal
+
+- How the decision is verified:
+- How it can be superseded or reversed:
+
 ## Impact
 
 - 

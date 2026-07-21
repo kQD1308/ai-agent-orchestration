@@ -1,81 +1,67 @@
 # Policies
 
-These policies apply to every task unless the human explicitly overrides them.
+These policies apply unless explicit human direction changes an authorized
+product or architecture choice. Safety and evidence claims cannot be weakened
+silently.
 
 ## Core Rules
 
-- Prefer minimal, targeted changes over broad refactors.
-- Preserve existing behavior unless the task explicitly requires changing it.
-- Do not edit unrelated files.
-- Do not silently consume important missing assumptions during early framing.
-- Do not expand scope beyond the confirmed framing without asking first.
-- Do not claim completion without validation evidence or a clear note explaining why validation could not run.
+- Prefer the smallest coherent change that produces the accepted outcome.
+- Preserve existing behavior and repository conventions outside confirmed scope.
+- Do not edit unrelated files or bundle opportunistic cleanup.
+- Discovery does not expand mutation authority.
+- Do not invent product intent, environment facts, stack conventions, or proof results.
+- Do not claim completion beyond executable or observable evidence.
 
-## Clarify And Confirm Gates
+## Human Judgment Gates
 
-The agent should clarify, debate, or confirm before deeper execution when:
+Pause before mutation when:
 
-- The request is ambiguous
-- More than one implementation path is plausible
-- Included and excluded behavior are still unclear
-- The primary stack or boundary is uncertain
-- The likely risk lane may be wrong
-- A feature request could easily expand in scope
-- A bugfix may actually require a behavior decision rather than a correction
+- Product behavior or acceptance criteria have materially different interpretations.
+- Architecture direction or shared responsibility ownership must change.
+- Scope must widen beyond the accepted outcome.
+- An operation is destructive, irreversible, or difficult to recover.
+- Schema, migration, deletion, auth, authorization, security, privacy, or public
+  contract behavior is ambiguous.
+- Validation must be removed, weakened, or replaced with materially weaker proof.
+- Parent decomposition changes delivery scope, sequencing, or product value.
 
-For non-trivial work, confirm task framing before moving from `classify` into
-`analyze`.
+Do not pause for ordinary implementation choices that repository conventions
+and the execution contract can resolve.
 
-When clarification or confirmation is needed, prefer concise proposed options
-over open-ended questions.
+## Decision Request Contract
 
-- Offer `2` to `3` options when multiple reasonable directions exist
-- Mark the recommended option when one is clearly better
-- Ask an open question only when the task cannot be framed into credible options
+When human judgment is required, present:
 
-## Human Approval Gates
+```text
+Decision required
+Recommended option and reason
+Credible alternatives
+Behavior, risk, and recovery impact
+What continues after approval
+```
 
-Ask the human before:
+Record lasting product or architecture decisions under `.harness/decisions/`.
+Keep task-local choices in the durable task plan when one exists.
 
-- Destructive file or git operations
-- Production-impacting changes with uncertain rollback
-- Schema, migration, or deletion work with unclear blast radius
-- Security-sensitive changes when requirements are ambiguous
-- Changing architecture direction
-- Weakening or removing validation requirements
-- Widening scope beyond the confirmed framing
-- Introducing a new shared abstraction that materially changes responsibility boundaries
+## Scope And Execution
 
-## Execution Boundaries
+- A feature cannot add capability outside accepted behavior.
+- A bugfix should correct the root cause without redesigning adjacent systems.
+- A refactor preserves its stated contract and cannot hide behavior changes.
+- Infra work identifies environment, rollout, rollback, and proof boundaries.
+- A new shared abstraction requires a clear owner and repeated or imminent reuse case.
+- A failed hard execution or skill rule must return to implementation.
 
-### Feature
+## Operational Safety
 
-- Do not add capability outside the confirmed scope.
-- Define what is intentionally out of scope.
-- Use `story` when the task introduces new behavior.
+Ask before destructive file or Git operations, uncertain production changes,
+schema or data-loss operations with unclear recovery, security-sensitive
+behavior decisions, or validation weakening. Never treat local success as full
+production proof.
 
-### Bugfix
+## Closeout
 
-- Prefer the fix closest to the root cause.
-- Do not redesign the system when a bounded fix is sufficient.
-- Clarify expected behavior before changing user-visible outcomes.
-
-### Refactor
-
-- Preserve behavior by default.
-- State clearly what contract must remain unchanged.
-- Do not bundle unrelated cleanup into the same change.
-
-### Infra-Ops
-
-- Identify the target environment explicitly.
-- Call out rollout and rollback expectations.
-- Do not assume local success proves production safety.
-
-## Evidence And Closeout Rules
-
-- Record what changed.
-- Record what was checked.
-- Record skipped checks and why they were skipped.
-- Record residual risk or unverified assumptions.
-- Do not claim stronger proof than what was actually run.
+Report the outcome, important changed surfaces, checks and results, skipped
+proof and why, residual risk, durable decisions, and unattempted work. A parent
+task cannot close until child outcomes and integration proof are complete.

@@ -1,74 +1,58 @@
 # Agent Operating Guide
 
-This repository stores a reusable single-agent harness under `.harness/`.
+<!-- HARNESS:BEGIN -->
+## Harness
 
-The current job of the agent is to follow that harness: classify each request,
-surface missing assumptions, debate important tradeoffs with the human,
-confirm the framing, and only then proceed to analysis, planning, execution,
-and validation.
+This repository stores a reusable engineering harness under `.harness/`.
 
-## Source Of Truth
+Start with the requested outcome, then read `.harness/docs/WORKFLOW.md`. Load
+other documents only when the workflow trigger applies; do not preload the
+entire harness.
 
-Read in this order:
+## Authority
 
-1. `README.md` for repository purpose and status.
-2. `.harness/docs/HARNESS.md` for the human-agent operating model.
-3. `.harness/docs/WORKFLOW.md` for the execution state machine.
-4. The user request, spec, logs, or failing artifact, when one exists.
-5. `.harness/docs/FEATURE_INTAKE.md` before turning the request into work.
-6. `.harness/docs/POLICIES.md` for guardrails and confirmation rules.
-7. `.harness/docs/ARCHITECTURE.md` before non-trivial analysis or edits.
-8. `.harness/docs/SKILL_CONTRACT.md` to resolve the primary and supporting skills.
-9. The matching specialized `SKILL.md` in `.harness/skills/`.
-10. `.harness/docs/TEST_MATRIX.md` and `.harness/docs/QUALITY.md` before closing work.
+- Answers, reviews, diagnoses, plans, and status reports are read-only unless
+  the human explicitly asks for repository changes.
+- A change request authorizes only the confirmed scope. Discovery does not
+  authorize unrelated fixes or architecture changes.
+- Pause for human judgment when product intent is ambiguous, alternatives have
+  materially different consequences, an operation is difficult to recover,
+  scope must widen, or validation would be weakened.
 
-Use `.harness/templates/` and `.harness/tasks/` when the task needs written artifacts.
+## Context Router
 
-## Task Loop
+- Request shape and state transitions: `.harness/docs/WORKFLOW.md`
+- Intake, task type, and decomposition: `.harness/docs/FEATURE_INTAKE.md`
+- Human gates and safety rules: `.harness/docs/POLICIES.md`
+- Change surface and dependency ownership: `.harness/docs/ARCHITECTURE.md`
+- Implementation and maintainability contract: `.harness/docs/EXECUTION.md`
+- Stack discovery and skill selection: `.harness/docs/SKILL_CONTRACT.md`
+- Proof selection: `.harness/docs/TEST_MATRIX.md`
+- Review and rejection rules: `.harness/docs/QUALITY.md`
+- Progressive context retrieval: `.harness/docs/CONTEXT_RULES.md`
 
-For every task:
+Read the selected `SKILL.md` after the affected boundary and stack evidence are
+known. Apply repository-local conventions before generic skill guidance.
 
-1. Classify the request with `.harness/docs/FEATURE_INTAKE.md`.
-2. State the current assumptions, missing information, and likely tradeoffs.
-3. Use `.harness/docs/POLICIES.md` to determine what must be clarified or confirmed.
-4. Confirm task framing with the human before consuming unclear assumptions.
-5. Identify the affected architecture layer, stack, and execution path.
-6. Use `.harness/docs/SKILL_CONTRACT.md` to resolve the primary and supporting skills.
-7. Read the selected specialized skill before execution.
-8. Work only inside the selected lane: `tiny`, `normal`, or `high-risk`.
-9. Use a `story` step for feature work and behavior-shaping changes.
-10. For non-trivial work, create or update the relevant task artifacts.
-11. Validate using the selected skill and `.harness/docs/TEST_MATRIX.md`.
-12. Before finishing, ask:
-   - Did The Source Of Truth Change?
-   - Did Validation Expectations Change?
-   - Did Architecture Guidance Change?
-   - Did We Discover A Repeated Failure Pattern?
-   - Does The Next Agent Need A Clearer Instruction?
+## Execution Invariants
 
-## Harness Change Policy
+Before editing, state the observable outcome, affected boundary, proof path,
+and applicable skill rules. Decompose work that has multiple independent
+outcomes or cannot be reviewed and validated credibly in one task.
 
-Agents may update directly:
+During implementation, preserve scope, keep file responsibilities explicit,
+and stop when new evidence changes the approved direction. After implementation,
+run behavior-appropriate proof and review the final diff against the execution
+contract. A failed hard rule returns to execution and revalidation.
 
-- Task-level artifacts under `.harness/tasks/`
-- Validation notes and evidence
-- Small clarifications tied to the current task
-- Stack-specific guidance that is clearly incomplete or incorrect
+Use a working-context plan for bounded changes. Create one durable task plan
+under `.harness/tasks/` only for work that spans sessions, coordinates dependent
+slices, needs recovery steps, or cannot be resumed safely from the diff.
 
-Agents should ask for human confirmation before:
+## Completion
 
-- Changing workflow stages
-- Changing policy or risk classification rules
-- Changing source-of-truth order
-- Replacing skill-selection logic
-- Changing architecture direction for the repository
-
-## Done Definition
-
-A task is done only when:
-
-- The requested change is complete or the blocker is documented
-- Relevant validation was run, or the gap is explained clearly
-- Residual risk or unverified assumptions are explicit
-- Affected task artifacts and decisions are current
-- The final response says what changed and what was not attempted
+Claim completion only when the requested outcome exists, relevant proof has
+passed or its gap is explicit, review has no unresolved hard findings, durable
+artifacts are current when required, and the final report states limitations
+and unattempted work.
+<!-- HARNESS:END -->

@@ -1,110 +1,33 @@
 ---
 name: commit-code
-description: 'Create commit messages following Sentry conventions. Use when committing code changes, writing commit messages, or formatting git history. Follows conventional commits.'
-risk: safe
-date_added: '2026-02-27'
+description: Prepare a repository-aligned commit message or create a requested commit after verifying the final diff and validation state. Use only when the human explicitly requests a commit, commit message, or Git-history operation; discover local branch and message conventions before applying a conventional-commit fallback.
 ---
 
-# Sentry Commit Messages
+# Commit Code
 
-Follow these conventions when creating commits for Sentry projects.
+Inspect `git status`, the final diff, recent commit subjects, repository
+instructions, and validation evidence. Do not include unrelated user changes.
 
-## When to Use This Skill
+## Message Selection
 
-Use this skill when:
+Use the repository's established message and branch conventions. When no clear
+convention exists, use:
 
-- Committing code changes
-- Writing commit messages
-- Formatting git history
-- Following Sentry commit conventions
-
-## Prerequisites
-
-Before committing, ensure you're working on a feature branch. You must NEVER commit directly
-to `main` or `master` branches.
-
-```bash
-# Check current branch
-git branch --show-current
+```text
+<type>(<optional-scope>): <imperative subject>
 ```
 
-If you're on `main` or `master`, you MUST create a new branch first:
+Choose among `feat`, `fix`, `refactor`, `test`, `docs`, `ci`, `build`, `perf`,
+and `chore`. Keep the subject concise and describe the actual outcome.
 
-```bash
-# Create and switch to a new branch
-git checkout -b <type>/<short-description>
-```
+## Commit Gate
 
-Branch naming should follow `<type>/<short-description>` where type matches the commit type:
-`feat/add-user-auth`, `fix/null-pointer-error`, `ref/extract-validation`.
+Do not create a commit unless the human requested it. Before committing, ensure
+the intended files are staged deliberately, required validation is known, and
+the worktree does not contain unresolved task failures. Do not switch branches,
+rewrite history, or include unrelated files without authorization.
 
-Accepted branch prefixes:
-`bugfix`, `bug`, `hotfix`, `fix`, `feature`, `feat`, `refactor`, `chore`, `dependabot`.
+## Output
 
-## Format
-
-```
-<type>(<scope>): <subject>
-```
-
-The header is required. Scope is optional. Keep lines under 100 characters.
-
-## Commit Types
-
-| Type | Purpose |
-|------|---------|
-| `feat` | New feature |
-| `fix` | Bug fix |
-| `ref` | Refactoring (no behavior change) |
-| `perf` | Performance improvement |
-| `test` | Test additions or corrections |
-| `ci` | CI configuration |
-| `docs` | Documentation only |
-| `chore` | Maintenance tasks |
-| `style` | Code formatting (no logic change) |
-| `build` | Dependencies / tools |
-
-## Subject Line Rules
-
-- Use imperative, present tense: "Add feature" not "Added feature"
-- Capitalize first letter
-- No period at the end
-- Maximum 50 characters
-
-## Examples
-
-### Simple fix
-
-```
-fix(api): Handle null response in user endpoint
-```
-
-### Feature with scope
-
-```
-feat(alerts): Reply to alert updates in Slack thread
-```
-
-### Refactor
-
-```
-ref: Extract common validation logic to shared module
-```
-
-### Breaking change
-
-```
-feat(api)!: Remove deprecated v1 endpoints
-```
-
-## Principles
-
-- Each commit should be a single, stable change
-- Commits should be independently reviewable
-- The repository should be in a working state after each commit
-- NEVER use bodies or verbose description blocks unless strictly required for breaking changes.
-  Keep it short and technical.
-
-## References
-
-- [Sentry Commit Messages](https://develop.sentry.dev/engineering-practices/commit-messages/)
+Report the commit identifier and subject when a commit was created. When only a
+message was requested, return the message without mutating Git state.

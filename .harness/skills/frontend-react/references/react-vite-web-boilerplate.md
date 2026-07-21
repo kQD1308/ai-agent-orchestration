@@ -1,7 +1,7 @@
 # React Vite Web Boilerplate Reference
 
-Use this reference when the target repo follows the same frontend conventions as
-`/Users/daitran_mac/Desktop/Work/Personal/react-vite-web-boilerplate`.
+Use this reference only when repository evidence confirms the complete baseline
+below. It is a conditional variant, not the default for every React project.
 
 ## Stack Baseline
 
@@ -112,8 +112,9 @@ Apply these rules:
 - `bun run test`
 - `bun run build`
 
-## Maintainability Rule
+## Maintainability Trigger
 
-- If a component, route file, or feature file grows beyond roughly 300 lines,
-  split it into smaller components, hooks, or helpers at the nearest sensible
-  boundary.
+- When a new or substantially changed component, route, or feature file
+  approaches 300 lines, review its responsibilities, dependencies, and
+  testability. Split only when extraction creates clearer ownership; record a
+  reason when a cohesive file remains large.

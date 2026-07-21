@@ -1,29 +1,38 @@
-# Review Checklist
+# Review
 
-## Review Result
+## Result
 
-- acceptable | needs follow-up
+- approved | changes-required | blocked
 
-## Scope
+## Findings
 
-- The change stayed within the confirmed scope.
-- Unrelated files were not edited without reason.
+| Severity | Surface | Violated Contract | Evidence | Required Change | Revalidation |
+| --- | --- | --- | --- | --- | --- |
+| | | | | | |
 
-## Correctness
+## Outcome And Scope
 
-- The requested behavior is addressed directly.
-- Likely regressions were considered.
+-
+
+## Correctness And Failure Behavior
+
+-
+
+## Architecture And Maintainability
+
+-
+
+## Skill Compliance
+
+| Applicable Rule | Strength | Result | Evidence Or Exception |
+| --- | --- | --- | --- |
+| | MUST | | |
 
 ## Validation Match
 
-- The proof level matches the changed surface.
-- Relevant checks were run or a clear reason was recorded.
+-
 
-## Risk
+## Residual Risk And Next State
 
-- Remaining risk is explicit.
-- Human follow-up is called out when needed.
-
-## Follow-Up
-
-- 
+- Next state: close | execute | blocked
+-

@@ -1,47 +1,88 @@
 # Skill Contract
 
-Use this document after the architecture step.
+Use this contract after architecture analysis identifies the affected workspace
+and boundary. Skills add execution rules; they do not choose product scope or
+override repository-local conventions.
 
-Its purpose is to choose the right specialized skill based on the architecture
-output. This is a routing document, not an execution skill.
+## Stack Profile
 
-## Inputs
+Build a profile from repository evidence before selecting a framework skill:
 
-Before choosing a skill, the agent should already know:
+```text
+Affected Workspace:
+Primary Boundary:
+Language:
+Runtime:
+Framework Or Platform:
+Package Or Build Manager:
+Test, Lint, Type, And Build Tools:
+Relevant Conventions:
+Evidence:
+Confidence: high | medium | low
+```
 
-- `Primary Boundary`
-- `Likely Stack`
-- `Secondary Boundary`, if any
+Inspect manifests, dependency entries, lockfiles, framework configuration,
+entrypoints, imports, directory ownership, existing tests, and CI commands.
+Generic files such as `package.json`, `pyproject.toml`, or `.github/workflows/`
+are discovery hints, not framework proof.
 
-If these fields are still unclear, stay in `clarify-debate` or `analyze`
-instead of choosing a specialized skill too early.
+## Confidence
 
-## Skill Mapping
+- `high`: framework dependency plus configuration, entrypoint, or affected code evidence.
+- `medium`: credible dependency or code evidence exists but the affected workspace is uncertain; inspect more context.
+- `low`: only generic files or naming hints exist; use core skills and state that no specialized skill was selected.
 
-Choose the primary skill from the stack or boundary that owns the work.
+Do not ask the human for stack information that the repository can establish.
+Ask only when the remaining ambiguity would materially change implementation.
 
-| Primary Boundary Or Stack | Primary Skill |
+## Core Skills
+
+- Use `engineering-execution` for every implementation task.
+- Use `code-review` for explicit reviews and for the review gate of every change.
+
+Core skills remain applicable even when no framework skill matches.
+
+## Specialized Routing
+
+| High-confidence affected surface | Primary skill |
 | --- | --- |
-| Django app, DRF API, backend service, worker, or management command | `backend-drf` |
-| Frontend route, page, component, browser UI | `frontend-react` |
-| Mobile app, screen, Expo, React Native flow | `mobile-react-native` |
-| CI, deployment, Docker, Kubernetes, runtime config | `devops-k8s` |
+| Django or DRF app, serializer, view, worker, command, or Django test | `backend-drf` |
+| React browser route, component tree, hook, or React client state | `frontend-react` |
+| Expo or React Native screen, navigation, lifecycle, or device integration | `mobile-react-native` |
+| GitHub Actions, Docker, Kubernetes, Helm, deploy, or runtime config | `devops-k8s` |
 
-If the task spans multiple stacks:
+In a monorepo, route from the affected workspace rather than the repository's
+global stack. Choose one primary specialized skill. Add one supporting skill
+only when the accepted outcome crosses that boundary and needs its rules.
 
-- Choose one primary skill from the primary boundary
-- Use one supporting skill only when the secondary boundary is truly involved
-- Keep execution owned by the primary skill
+## Workflow Skills
 
-The agent should choose the skill without asking for confirmation by default.
-Only surface or confirm the choice when:
+`commit-code` and `create-pr` are explicit workflow skills. Use them only when
+the human requests a commit, commit message, pull request, or PR content. They
+are not selected from the application stack.
 
-- No suitable skill exists
-- More than one skill is equally plausible and would change the implementation direction
-- The skill choice would widen scope or change architecture direction
+## Applicable Rule Compilation
 
-If no matching skill exists for the identified stack:
+After loading the selected skills, copy only task-relevant rules into the Task
+Execution Contract:
 
-- Continue with the closest applicable best practice
-- Keep the change narrow
-- State clearly that no dedicated skill exists yet
+```text
+Selected Core Skill:
+Selected Primary Skill:
+Supporting Skill:
+Applicable MUST Rules:
+Applicable SHOULD Rules:
+Repository Convention Overrides:
+Required Validation:
+```
+
+Review evaluates this compiled contract. Merely naming or reading a skill does
+not satisfy it.
+
+## Conflict And Fallback
+
+Current repository behavior and explicit conventions take precedence over a
+generic skill preference. Safety, authority, and required proof still apply.
+When no specialized skill matches, use core skills, preserve local patterns,
+keep the change narrow, and record the missing coverage as a possible harness
+delta rather than selecting the closest framework by guesswork.

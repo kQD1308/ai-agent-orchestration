@@ -1,6 +1,6 @@
 # Story
 
-## Goal
+## Observable Outcome
 
 -
 
@@ -8,26 +8,34 @@
 
 -
 
+## Current Behavior
+
+-
+
 ## Included Behavior
 
-- 
+-
 
-## Out Of Scope
-
-- 
-
-## Primary Boundary
+## Non-Goals
 
 -
 
-## Supporting Boundary
+## Acceptance Criteria
+
+- [ ] Observable behavior.
+
+## Primary And Supporting Boundaries
 
 -
 
-## Success Criteria
+## Failure And Edge Behavior
 
-- 
+-
+
+## Integration And Proof
+
+-
 
 ## Risks
 
-- 
+-

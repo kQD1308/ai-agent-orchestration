@@ -1,113 +1,97 @@
-# Architecture
+# Architecture Analysis
 
-Use this document during the `analyze` step of the workflow.
-
-Its purpose is not to force one system design. Its purpose is to help the
-agent locate the correct implementation boundary before planning or editing.
+Use this document after intake and before skill selection or editing. The goal
+is to locate the smallest correct ownership boundary, not to impose one generic
+application architecture.
 
 ## Discovery Before Shape
 
-Before proposing implementation shape or choosing a change surface, identify:
+Identify:
 
-- The primary user or operator surface
-- The main execution path for the requested behavior
-- The affected architecture layer or runtime boundary
-- The module, route, service, or component that most likely owns the work
-- The shared surfaces that could widen blast radius
-- The smallest credible validation path for the affected area
+- The observable user or operator surface.
+- The runtime entrypoint and main execution path.
+- The layer and module that currently own the behavior.
+- Inputs crossing trust, type, process, network, or persistence boundaries.
+- Shared callers and consumers that could widen blast radius.
+- Existing tests, tools, and observable proof near the behavior.
+- Repository conventions and lasting decisions that constrain the change.
 
-Do not jump from request wording straight into file edits.
+Do not infer a framework from a generic manifest or jump from request wording
+straight to a target filename.
 
-## Task-To-Boundary Mapping
-
-Different task types should drive different architectural analysis.
+## Task-Specific Analysis
 
 ### Feature
 
-For feature work, identify:
-
-- The primary boundary that should own the new capability
-- Any secondary boundaries needed to support it
-- The contract between those boundaries
-- What is explicitly out of scope for this change
+- Define the primary capability owner and any supporting boundaries.
+- Define contracts between boundaries and explicit non-goals.
+- Identify user-visible states, failure behavior, and integration proof.
 
 ### Bugfix
 
-For bug fixes, identify:
-
-- Where the incorrect behavior is introduced
-- Which layer is the root cause versus only showing symptoms
-- The narrowest boundary that can correct the issue cleanly
+- Reproduce or locate where incorrect behavior is introduced.
+- Separate the root cause from the layer that only displays the symptom.
+- Identify the narrowest regression proof.
 
 ### Refactor
 
-For refactors, identify:
-
-- Which responsibility boundary is currently unclear or overloaded
-- What behavior must remain unchanged
-- How far the refactor can go before it becomes redesign
+- Name the overloaded or unclear responsibility.
+- State the behavior and contracts that must remain unchanged.
+- Define how the new structure improves ownership or dependency direction.
 
 ### Infra-Ops
 
-For infra or operational work, identify:
+- Identify config, pipeline, build, deploy, runtime, and environment ownership.
+- Define rollout, rollback, observability, and missing runtime access.
 
-- Whether the change lives in config, pipeline, runtime, deploy path, or environment
-- Which environment is affected
-- What rollout and rollback boundaries exist
+## Change Map
 
-## Layer-First Analysis
+Before planning, produce:
 
-When the task touches code, determine which layer owns the work first.
+```text
+Observable Outcome:
+Primary Boundary:
+Supporting Boundary:
+Execution Path:
+Primary Change Surface:
+Shared Callers Or Consumers:
+Boundary Inputs And Outputs:
+Files Likely To Change:
+Responsibility Of Each File:
+Reuse Or New-Abstraction Decision:
+Proof Path:
+Residual Unknowns:
+```
 
-Typical layers may include:
-
-- Interface or UI surface
-- Route, controller, or request handler
-- Application or feature service
-- Domain logic or shared business rule
-- Data access or persistence layer
-- Infrastructure or deployment surface
-
-Choose the closest layer that can solve the problem cleanly.
+For bounded tasks this can remain in working context. Durable work records it
+in the task plan.
 
 ## Boundary Rules
 
-- Prefer local fixes before shared abstractions.
-- Do not cross into adjacent layers unless the current layer cannot solve the problem correctly.
-- Do not broaden the change into a redesign unless the human confirms the direction.
-- For feature work, define the primary and secondary boundaries before selecting skills.
-- For refactors, preserve behavior unless a behavior change is explicitly confirmed.
+- Prefer local ownership before shared abstraction.
+- Inner business rules should not depend on UI, transport, persistence clients,
+  or provider payload shapes when the repository already separates those concerns.
+- Parse and validate untrusted or untyped input at its boundary.
+- Keep orchestration separate from stable rules when that improves testability.
+- Preserve existing dependency direction unless architecture change is approved.
+- Do not create folders or layers merely to match a generic template.
 
-## Change Surface Rules
+## File Responsibility Review
 
-Before editing, the agent should be able to state:
+For every new or substantially changed file, state its primary responsibility
+and callers. Plan a split when a file gains unrelated reasons to change, mixes
+multiple architecture boundaries, duplicates rules, or becomes difficult to
+test independently. Use file size as a signal only; follow `EXECUTION.md` for
+the split and exception contract.
 
-- `Task Type`
-- `Primary Boundary`
-- `Secondary Boundary`, if any
-- `Primary Change Surface`
-- `Execution Path`
-- `Shared Risk`
-- `Recommended Skill`
-- `Supporting Skill`, if any
-- `Why This Boundary Owns The Work`
+## Decomposition Check
 
-If the agent cannot state these clearly, it should stay in `clarify-debate` or
-continue analysis before moving to `plan`.
+If the change map contains multiple observable outcomes, multiple primary
+owners, independent rollback boundaries, or incompatible proof paths, return
+to `decompose` before detailed planning.
 
-## Output Contract
+## Skill Handoff
 
-At the end of the architecture step, the agent should be able to produce a
-short summary like:
-
-```text
-Task Type: Feature
-Primary Boundary: Frontend admin users page
-Secondary Boundary: Backend users listing API
-Primary Change Surface: Admin route, table state, API query layer
-Execution Path: Admin request -> users page -> users query -> list API -> response mapping
-Shared Risk: Auth and role boundary may affect visibility rules
-Recommended Skill: frontend-react
-Supporting Skill: backend-drf
-Why This Boundary Owns The Work: The requested capability is user-facing and starts at the admin UI, with backend support needed only for data retrieval
-```
+Architecture analysis provides `Primary Boundary`, `Supporting Boundary`,
+`Affected Workspace`, and stack evidence to `SKILL_CONTRACT.md`. Skill choice
+cannot change the accepted architecture direction or widen scope by itself.

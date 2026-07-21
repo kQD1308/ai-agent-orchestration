@@ -1,11 +1,13 @@
 # AI Harness
 
-This directory contains the repository-local harness for agent work.
+This directory contains the repository-local engineering contract.
 
-- `docs/`: shared workflow, policies, and quality rules
-- `skills/`: stack-specific instructions
-- `templates/`: reusable artifact templates
-- `tasks/`: per-task working records
-- `decisions/`: long-lived decisions for this repository
+- `docs/`: adaptive workflow, policies, execution, skill routing, proof, and review
+- `skills/`: core and stack-specific instructions loaded on demand
+- `templates/`: durable planning, decomposition, decision, review, and evidence templates
+- `tasks/`: durable multi-session or decomposed work only
+- `decisions/`: lasting product or architecture decisions
 
-Start from the root `AGENTS.md`, then follow the reading order into this directory.
+Generated sessions, caches, logs, local evidence, test output, and runtime
+databases are ignored. Start with root `AGENTS.md`, then follow the workflow's
+context triggers rather than loading this entire directory.

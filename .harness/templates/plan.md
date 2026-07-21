@@ -1,47 +1,87 @@
-# Plan
+# Execution Plan: Title
 
-## Goal
+Date: YYYY-MM-DD
 
--
+## Status
 
-## Primary Boundary
+- active | blocked | completed
 
--
-
-## Supporting Boundary
+## Outcome
 
 -
 
-## Recommended Skill
+## Context
 
--
-
-## Supporting Skill
-
--
-
-## Execution Path
-
--
+- Link current product, architecture, decision, code, and validation truth.
 
 ## Scope
 
--
-
-## Out Of Scope
+In scope:
 
 -
 
-## Steps
+Out of scope:
 
-1.
-2.
-3.
+-
+
+## Architecture And Execution Path
+
+- Primary boundary:
+- Supporting boundary:
+- Execution path:
+- Shared callers or consumers:
+
+## Stack Profile And Skills
+
+- Affected workspace:
+- Stack evidence and confidence:
+- Core skill:
+- Primary specialized skill:
+- Supporting skill:
+
+## Task Execution Contract
+
+Applicable `MUST` rules:
+
+-
+
+Applicable `SHOULD` rules:
+
+-
+
+Repository convention overrides:
+
+-
+
+## File Responsibilities
+
+| File | Create Or Modify | Responsibility | Split, Reuse, Or Abstraction Decision |
+| --- | --- | --- | --- |
+| | | | |
+
+## Approach And Progress
+
+- [ ] Coherent, independently verifiable step.
+
+## Risks, Stop Conditions, And Recovery
+
+- Risk and mitigation:
+- Stop condition requiring human judgment:
+- Recovery or rollback:
 
 ## Validation
 
--
+- Focused behavior proof:
+- Integration or operational proof:
+- Repository-required checks:
 
-## Risks
+## Decisions
 
--
+- YYYY-MM-DD: Task-local decision and reason.
+
+## Review And Result
+
+- Review result: pending | approved | changes-required | blocked
+- Verified outcome:
+- Limitations and residual risk:
+- Unattempted work:

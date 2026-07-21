@@ -12,7 +12,9 @@ mobile structure.
 
 ## Screen Maintainability Rules
 
-- Split large screens into smaller components, hooks, and helpers when the file grows beyond roughly 300 lines
+- Review responsibilities, dependencies, and testability when a new or
+  substantially changed screen approaches 300 lines; split when extraction
+  creates clearer ownership
 - Keep navigation wiring separate from heavy screen logic when possible
 - Keep device or platform-specific helpers isolated instead of mixing them through the whole screen
 

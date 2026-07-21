@@ -1,0 +1,10 @@
+# Harness local runtime state. Repository contracts, skills, durable tasks, and
+# decisions remain tracked.
+.harness/runtime/
+.harness/cache/
+.harness/tmp/
+.harness/logs/
+.harness/sessions/
+.harness/evidence/local/
+.harness/test-output/
+.harness/*.db
