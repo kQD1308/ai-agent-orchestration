@@ -30,7 +30,6 @@ for command_name in curl mktemp rsync tar; do
   fi
 done
 
-installer_args=("$@")
 has_target=0
 for argument in "$@"; do
   case "$argument" in
@@ -42,7 +41,9 @@ for argument in "$@"; do
 done
 
 if [[ "$has_target" -eq 0 ]]; then
-  installer_args=(--target "$PWD" "${installer_args[@]}")
+  installer_args=(--target "$PWD" "$@")
+else
+  installer_args=("$@")
 fi
 
 temporary_root="$(mktemp -d "${TMPDIR:-/tmp}/harness-install.XXXXXX")"
