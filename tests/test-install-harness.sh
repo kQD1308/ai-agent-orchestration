@@ -103,7 +103,7 @@ mkdir -p "$remote_target" "$bootstrap_tmp"
 (
   cd "$remote_target"
   PATH="$fake_bin:$PATH" FAKE_ARCHIVE="$archive" TMPDIR="$bootstrap_tmp" \
-    bash -s -- --profile core <"$bootstrap" >/dev/null
+    bash -s <"$bootstrap" >/dev/null
 )
 [[ -f "$remote_target/AGENTS.md" ]]
 [[ -f "$remote_target/.harness/skills/engineering-execution/SKILL.md" ]]
