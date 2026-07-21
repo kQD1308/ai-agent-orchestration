@@ -88,6 +88,20 @@ scripts/detect-skills.sh --target /path/to/project
 
 ## Install
 
+Install the latest Harness from the `main` branch into the current directory:
+
+```bash
+curl -fsSL "https://raw.githubusercontent.com/kQD1308/ai-agent-orchestration/main/scripts/install.sh?$(date +%s)" | bash
+```
+
+The bootstrap downloads the repository snapshot into a temporary directory,
+then runs the regular installer with `--target` set to the current directory.
+Pass installer options after `bash -s --` when needed:
+
+```bash
+curl -fsSL "https://raw.githubusercontent.com/kQD1308/ai-agent-orchestration/main/scripts/install.sh?$(date +%s)" | bash -s -- --profile core --dry-run
+```
+
 Preview a detected-stack installation:
 
 ```bash
