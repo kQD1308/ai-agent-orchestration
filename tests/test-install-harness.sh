@@ -12,9 +12,24 @@ mkdir -p "$core"
 touch "$core/manage.py"
 "$installer" --target "$core" --profile core >/dev/null
 [[ -f "$core/AGENTS.md" ]]
-[[ -f "$core/.harness/skills/engineering-execution/SKILL.md" ]]
-[[ -f "$core/.harness/skills/code-review/SKILL.md" ]]
-[[ ! -e "$core/.harness/skills/backend-drf" ]]
+[[ -f "$core/.agents/skills/engineering-execution/SKILL.md" ]]
+[[ -f "$core/.agents/skills/code-review/SKILL.md" ]]
+[[ -f "$core/.agents/skills/code-review/agents/openai.yaml" ]]
+[[ -f "$core/.agents/skills/project-overview/SKILL.md" ]]
+[[ -f "$core/.agents/skills/project-overview/agents/openai.yaml" ]]
+[[ -f "$core/.agents/skills/project-overview/references/project-map-contract.md" ]]
+[[ -f "$core/.agents/skills/brainstorming/SKILL.md" ]]
+[[ -f "$core/.agents/skills/brainstorming/agents/openai.yaml" ]]
+[[ ! -e "$core/.agents/skills/backend-drf" ]]
+[[ ! -e "$core/.harness/skills" ]]
+(
+  cd "$core/.agents/skills/engineering-execution"
+  [[ -f ../../../.harness/docs/EXECUTION.md ]]
+)
+(
+  cd "$core/.agents/skills/code-review"
+  [[ -f ../../../.harness/docs/QUALITY.md ]]
+)
 [[ -d "$core/.harness/tasks" && -d "$core/.harness/decisions" ]]
 [[ ! -e "$core/.harness/tasks/TSK-001" ]]
 grep -Fxq '.harness/runtime/' "$core/.gitignore"
@@ -23,15 +38,22 @@ detected="$temp/detected"
 mkdir -p "$detected"
 printf '{"dependencies":{"react":"latest","react-dom":"latest"}}\n' >"$detected/package.json"
 "$installer" --target "$detected" >/dev/null
-[[ -f "$detected/.harness/skills/frontend-react/SKILL.md" ]]
-[[ ! -e "$detected/.harness/skills/backend-drf" ]]
-[[ ! -e "$detected/.harness/skills/create-pr" ]]
+[[ -f "$detected/.agents/skills/project-overview/SKILL.md" ]]
+[[ -f "$detected/.agents/skills/frontend-react/SKILL.md" ]]
+[[ ! -e "$detected/.agents/skills/backend-drf" ]]
+[[ ! -e "$detected/.agents/skills/create-pr" ]]
 
 full="$temp/full"
 mkdir -p "$full"
 "$installer" --target "$full" --profile full >/dev/null
-for skill in engineering-execution code-review backend-drf frontend-react mobile-react-native devops-k8s commit-code create-pr; do
-  [[ -f "$full/.harness/skills/$skill/SKILL.md" ]]
+for skill in engineering-execution code-review project-overview brainstorming backend-drf frontend-react mobile-react-native devops-k8s commit-code create-pr; do
+  [[ -f "$full/.agents/skills/$skill/SKILL.md" ]]
+done
+for reference in \
+  frontend-react/references/react-vite-web-boilerplate.md \
+  mobile-react-native/references/expo-react-native.md \
+  devops-k8s/references/ci-cd-docker-k8s.md; do
+  [[ -f "$full/.agents/skills/$reference" ]]
 done
 [[ ! -e "$full/.harness/tasks/TSK-001" ]]
 
@@ -53,11 +75,29 @@ grep -Fxq 'consumer-owned instructions' "$backup"
 backup_count="$(find "$merge/.harness-backup" -type f -name AGENTS.md | wc -l | tr -d ' ')"
 [[ "$backup_count" -ge 2 ]]
 
+collision="$temp/collision"
+mkdir -p "$collision/.agents/skills/project-overview" "$collision/.harness/skills/legacy"
+printf 'consumer-owned skill\n' >"$collision/.agents/skills/project-overview/SKILL.md"
+printf 'legacy harness skill\n' >"$collision/.harness/skills/legacy/SKILL.md"
+"$installer" --target "$collision" --profile core >/dev/null
+grep -Fxq 'consumer-owned skill' "$collision/.agents/skills/project-overview/SKILL.md"
+[[ -f "$collision/.harness/skills/legacy/SKILL.md" ]]
+
+"$installer" --target "$collision" --profile core --force >/dev/null
+grep -Fq 'name: project-overview' "$collision/.agents/skills/project-overview/SKILL.md"
+[[ ! -e "$collision/.harness/skills" ]]
+skill_backup="$(find "$collision/.harness-backup" -path '*/.agents/skills/project-overview/SKILL.md' | head -n 1)"
+legacy_backup="$(find "$collision/.harness-backup" -path '*/.harness/skills/legacy/SKILL.md' | head -n 1)"
+[[ -n "$skill_backup" && -n "$legacy_backup" ]]
+grep -Fxq 'consumer-owned skill' "$skill_backup"
+grep -Fxq 'legacy harness skill' "$legacy_backup"
+
 dry="$temp/dry"
 mkdir -p "$dry"
 "$installer" --target "$dry" --profile detected --dry-run >/dev/null
 [[ ! -e "$dry/AGENTS.md" ]]
 [[ ! -e "$dry/.harness" ]]
+[[ ! -e "$dry/.agents" ]]
 [[ ! -e "$dry/.gitignore" ]]
 
 bootstrap="$root/scripts/install.sh"
@@ -106,8 +146,9 @@ mkdir -p "$remote_target" "$bootstrap_tmp"
     bash -s <"$bootstrap" >/dev/null
 )
 [[ -f "$remote_target/AGENTS.md" ]]
-[[ -f "$remote_target/.harness/skills/engineering-execution/SKILL.md" ]]
-[[ ! -e "$remote_target/.harness/skills/backend-drf" ]]
+[[ -f "$remote_target/.agents/skills/engineering-execution/SKILL.md" ]]
+[[ -f "$remote_target/.agents/skills/project-overview/SKILL.md" ]]
+[[ ! -e "$remote_target/.agents/skills/backend-drf" ]]
 [[ -z "$(find "$bootstrap_tmp" -mindepth 1 -maxdepth 1 -print -quit)" ]]
 
-echo "installer core, detected, full, merge, backup, dry-run, and remote bootstrap modes passed"
+echo "installer profiles, discovery layout, collision, migration, dry-run, and remote bootstrap modes passed"

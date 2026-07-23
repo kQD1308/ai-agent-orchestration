@@ -1,0 +1,4 @@
+interface:
+  display_name: "Engineering Execution"
+  short_description: "Enforce maintainable implementation contracts"
+  default_prompt: "Use $engineering-execution to apply the repository execution contract, file responsibility plan, and validation gates."

@@ -5,7 +5,7 @@ description: Enforce the repository's implementation quality contract for code, 
 
 # Engineering Execution
 
-Read `../../docs/EXECUTION.md` before editing. Convert its applicable rules and
+Read `../../../.harness/docs/EXECUTION.md` before editing. Convert its applicable rules and
 the primary stack skill's rules into the Task Execution Contract.
 
 ## Plan The Change

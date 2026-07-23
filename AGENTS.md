@@ -3,11 +3,16 @@
 <!-- HARNESS:BEGIN -->
 ## Harness
 
-This repository stores a reusable engineering harness under `.harness/`.
+This repository stores its engineering contract under `.harness/` and its
+Codex-discoverable workflows under `.agents/skills/`.
 
 Start with the requested outcome, then read `.harness/docs/WORKFLOW.md`. Load
 other documents only when the workflow trigger applies; do not preload the
 entire harness.
+
+When the request concerns repository behavior, read the relevant parts of
+`.harness/project-map.md` if it exists. Treat the map as orientation, then
+verify affected workspaces, conventions, and commands against current evidence.
 
 ## Authority
 
@@ -31,8 +36,9 @@ entire harness.
 - Review and rejection rules: `.harness/docs/QUALITY.md`
 - Progressive context retrieval: `.harness/docs/CONTEXT_RULES.md`
 
-Read the selected `SKILL.md` after the affected boundary and stack evidence are
-known. Apply repository-local conventions before generic skill guidance.
+Use `project-overview` when repository orientation is missing or stale. Read
+execution skills after the affected boundary and stack evidence are known.
+Apply repository-local conventions before generic skill guidance.
 
 ## Execution Invariants
 

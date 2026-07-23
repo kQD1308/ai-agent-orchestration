@@ -12,6 +12,7 @@ implementation is validated and reviewed against an explicit execution contract.
 
 ```text
 request
+  -> use the project map or project-overview when orientation is needed
   -> route request mode and work shape
   -> decompose when outcomes cannot be verified independently
   -> request human judgment only for consequential decisions
@@ -46,10 +47,11 @@ AGENTS.md
     TEST_MATRIX.md
     QUALITY.md
     CONTEXT_RULES.md
-  skills/
   templates/
   tasks/
   decisions/
+.agents/
+  skills/
 scripts/
 tests/
 ```
@@ -61,12 +63,30 @@ tests/
 - [Quality](.harness/docs/QUALITY.md): review outcomes and fix/revalidation loop
 - [Validation](.harness/docs/TEST_MATRIX.md): behavior-appropriate proof selection
 
+Codex discovers the installed workflows under `.agents/skills/`. The
+`project-overview` skill can map repository layout, stacks, conventions, and
+validation commands into an adopted `.harness/project-map.md` when requested.
+
 ## Skills
 
 Core skills apply to every change:
 
 - `engineering-execution`
 - `code-review`
+
+For a problem that still needs exploration, invoke `$brainstorming`. It
+challenges assumptions, researches relevant practice, compares options and
+trade-offs, and surfaces risks without editing code or creating task artifacts.
+An implementation request must be made separately after a direction is chosen.
+
+After a task is complete, invoke `$code-review` to review the current changes
+for correctness, regressions, maintainability, repository conventions, selected
+skill compliance, and validation gaps. Reviews remain read-only unless fixes
+are explicitly requested.
+
+Repository orientation is available explicitly as `$project-overview` or from
+the `/skills` picker. It remains read-only unless asked to persist or refresh a
+project map.
 
 Supported specialized skills are selected only from high-confidence evidence in
 the affected workspace:
@@ -116,20 +136,23 @@ scripts/install-harness.sh --target /path/to/project
 
 Profiles:
 
-- `core`: workflow, templates, and core execution/review skills
+- `core`: workflow, templates, execution/review, project overview, and brainstorming skills
 - `detected`: core plus high-confidence skills found in the target; default
 - `full`: core plus all bundled stack and explicit workflow skills
 
 Existing harness files are kept by default. The installer appends a marked
 Harness block to an existing consumer-owned `AGENTS.md`; `--force` backs up and
-refreshes only that block plus harness-owned targets. Source task history,
-source decisions, and local runtime state are never copied into consumers.
+refreshes only that block plus selected same-named skills and harness-owned
+targets, and removes the backed-up legacy `.harness/skills` payload. Source task
+history, source decisions, and local runtime state are never copied into
+consumers.
 
 ## Repository State
 
-Track the compact harness contract, selected skills, durable multi-session
-plans, and lasting decisions. Ignore generated sessions, caches, logs, local
-evidence, test output, and runtime databases.
+Track the compact harness contract, selected skills under `.agents/skills/`, an
+adopted project map, durable multi-session plans, and lasting decisions. Ignore
+generated sessions, caches, logs, local evidence, test output, and runtime
+databases.
 
 Bounded changes use a working-context plan and do not create task artifacts.
 Durable or decomposed changes use one evolving task directory under

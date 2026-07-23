@@ -1,16 +1,18 @@
 # Context Retrieval Rules
 
 Agents need a map, not a preloaded manual. Start with `AGENTS.md` and
-`WORKFLOW.md`, then retrieve the nearest product, architecture, code, skill, and
-validation truth required by the current state.
+`WORKFLOW.md`. For repository work, use the relevant parts of
+`.harness/project-map.md` when present, then retrieve the nearest product,
+architecture, code, skill, and validation truth required by the current state.
 
 ## Progressive Retrieval
 
 ### Understand
 
-Read the request, nearest product contract or current behavior, affected entry
-surface, and existing proof. Stop when the outcome and consequential unknowns
-are clear.
+Read the request, relevant project-map section when available, nearest product
+contract or current behavior, affected entry surface, and existing proof. Verify
+map claims that influence routing. Stop when the outcome and consequential
+unknowns are clear.
 
 ### Analyze And Plan
 
@@ -41,15 +43,20 @@ crosses that boundary.
 | Architecture or shared abstraction | Architecture document, applicable decisions, dependency checks |
 | Deployment or runtime | Environment, rollout, rollback, observability, operational proof |
 | Complex or multi-session work | One active task plan and directly relevant child state |
+| Existing project map | Relevant workspace, boundary, convention, and validation sections; verify affected claims against current evidence |
+| Missing or stale project map | `project-overview` when orientation would materially improve routing |
 
 ## Context Budget
 
-Keep the mandatory entry context to `AGENTS.md` plus `WORKFLOW.md`. Do not load
-all stack skills, references, completed tasks, or generated evidence by default.
+Keep the mandatory entry context to `AGENTS.md` plus `WORKFLOW.md`. The project
+map is conditional repository context, not mandatory for unrelated requests.
+Do not load all stack skills, references, completed tasks, or generated evidence
+by default.
 
 ## Authority Boundary
 
 Retrieval does not grant mutation authority. Finding a defect during review or
 diagnosis does not authorize fixing it. Historical task artifacts and generic
 skill references do not override current product behavior, repository
-conventions, or explicit human direction.
+conventions, or explicit human direction. A project map accelerates discovery
+but never overrides contradictory current repository evidence.

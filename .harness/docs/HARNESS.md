@@ -34,6 +34,9 @@ Current product behavior, architecture decisions, code, tests, CI, runtime
 signals, durable task plans, and Git history are inspectable truth. Chat-only
 assumptions and generated local state are not durable authority.
 
+An adopted `.harness/project-map.md` may summarize that truth for navigation.
+Affected claims still require verification against current repository evidence.
+
 ### Observable Outcomes Over Process Records
 
 Tests, builds, application interaction, screenshots, logs, metrics, dry-runs,
@@ -80,10 +83,11 @@ process metadata that does not improve future execution or proof.
 
 ## Consumer Boundary
 
-A consumer repository tracks its compact harness contract, selected skills,
-durable plans, and decisions. It ignores caches, sessions, logs, generated test
-output, local evidence, and runtime databases. Generic skills cannot override
-consumer-owned architecture, stack conventions, or validation commands.
+A consumer repository tracks its compact harness contract, project map when
+adopted, selected skills under `.agents/skills/`, durable plans, and decisions.
+It ignores caches, sessions, logs, generated test output, local evidence, and
+runtime databases. Generic skills cannot override consumer-owned architecture,
+stack conventions, or validation commands.
 
 ## Completion
 

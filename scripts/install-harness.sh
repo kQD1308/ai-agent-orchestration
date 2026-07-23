@@ -16,7 +16,7 @@ Options:
   --help              Show this help.
 
 Profiles:
-  core      Compact workflow, templates, and core execution/review skills.
+  core      Compact workflow, templates, execution/review, overview, and brainstorming skills.
   detected  Core plus high-confidence stack skills detected in the target.
   full      Core plus all bundled stack and explicit workflow skills.
 
@@ -147,6 +147,42 @@ install_path() {
   fi
 }
 
+install_skill() {
+  local skill=$1
+  local relative=".agents/skills/$skill"
+  local source="$SOURCE_ROOT/$relative"
+  local destination="$TARGET/$relative"
+
+  [[ -e "$source" ]] || {
+    echo "Harness skill source is missing: $relative" >&2
+    exit 1
+  }
+  if [[ -e "$destination" && "$FORCE" -eq 0 ]]; then
+    echo "Keeping existing Codex skill: $relative"
+    return 0
+  fi
+  if [[ -e "$destination" && "$FORCE" -eq 1 ]]; then
+    backup_existing "$relative"
+    if [[ "$DRY_RUN" -eq 0 ]]; then
+      rm -rf "$destination"
+    fi
+  fi
+  install_path "$relative"
+}
+
+remove_legacy_skill_payload() {
+  local relative='.harness/skills'
+  local destination="$TARGET/$relative"
+  [[ -e "$destination" && "$FORCE" -eq 1 ]] || return 0
+
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    echo "Would remove legacy skill payload: $destination"
+    return 0
+  fi
+  backup_existing "$relative"
+  rm -rf "$destination"
+}
+
 install_agent_entrypoint() {
   local source="$SOURCE_ROOT/AGENTS.md"
   local destination="$TARGET/AGENTS.md"
@@ -231,10 +267,9 @@ core_paths=(
   .harness/README.md
   .harness/docs
   .harness/templates
-  .harness/skills/engineering-execution
-  .harness/skills/code-review
 )
 
+core_skills=(engineering-execution code-review project-overview brainstorming)
 specialized_skills=(backend-drf frontend-react mobile-react-native devops-k8s)
 workflow_skills=(commit-code create-pr)
 
@@ -244,25 +279,21 @@ for path in "${core_paths[@]}"; do
   install_path "$path"
 done
 
-selected_skills=()
-selected_skill_count=0
+selected_skills=("${core_skills[@]}")
 if [[ "$PROFILE" == "detected" ]]; then
   while IFS= read -r skill; do
     if [[ -n "$skill" ]]; then
       selected_skills+=("$skill")
-      selected_skill_count=$((selected_skill_count + 1))
     fi
   done < <("$SCRIPT_DIR/detect-skills.sh" --target "$TARGET" --names-only)
 elif [[ "$PROFILE" == "full" ]]; then
-  selected_skills=("${specialized_skills[@]}" "${workflow_skills[@]}")
-  selected_skill_count=$((${#specialized_skills[@]} + ${#workflow_skills[@]}))
+  selected_skills+=("${specialized_skills[@]}" "${workflow_skills[@]}")
 fi
 
-if [[ "$selected_skill_count" -gt 0 ]]; then
-  for skill in "${selected_skills[@]}"; do
-    install_path ".harness/skills/$skill"
-  done
-fi
+for skill in "${selected_skills[@]}"; do
+  install_skill "$skill"
+done
+remove_legacy_skill_payload
 
 if [[ "$DRY_RUN" -eq 0 ]]; then
   mkdir -p "$TARGET/.harness/tasks" "$TARGET/.harness/decisions"
@@ -272,11 +303,8 @@ install_ignore_rules
 if [[ "$DRY_RUN" -eq 0 && -n "$BACKUP_ROOT" && -d "$BACKUP_ROOT" ]]; then
   echo "Backup: $BACKUP_ROOT"
 fi
-if [[ "$selected_skill_count" -gt 0 ]]; then
-  printf 'Selected skills:'
-  printf ' %s' "${selected_skills[@]}"
-  printf '\n'
-else
-  echo "Selected skills: core only"
-fi
+printf 'Selected skills:'
+printf ' %s' "${selected_skills[@]}"
+printf '\n'
+echo 'Project orientation: invoke $project-overview; request persistence to adopt .harness/project-map.md'
 echo "Install complete"

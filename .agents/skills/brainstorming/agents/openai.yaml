@@ -1,0 +1,4 @@
+interface:
+  display_name: "Brainstorming"
+  short_description: "Debate options, evidence, risks, and trade-offs"
+  default_prompt: "Use $brainstorming to examine this problem, challenge assumptions, compare options, and recommend a direction without implementing changes."

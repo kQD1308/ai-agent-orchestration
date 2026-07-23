@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Overview"
+  short_description: "Map repository structure, stacks, and conventions"
+  default_prompt: "Use $project-overview to map this repository from current evidence."

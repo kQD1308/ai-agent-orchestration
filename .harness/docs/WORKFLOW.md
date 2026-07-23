@@ -25,12 +25,20 @@ independently during intake:
    human judgment?
 4. What executable or observable proof matches the affected behavior?
 
+## Orient In The Repository
+
+For repository work, use `.harness/project-map.md` when it exists to locate the
+likely workspace, boundary, and proof commands. It is a compact navigation aid,
+not authority over current manifests, configuration, code, tests, or CI. Verify
+claims that affect the task. Use `project-overview` when the map is missing or
+materially stale and orientation would improve routing.
+
 ## State Contracts
 
 | State | Required input | Required output | Exit condition | Return or stop condition |
 | --- | --- | --- | --- | --- |
 | `intake` | Raw request | Observable outcome, constraints, request mode | Outcome can be restated without inventing intent | Stay read-only and ask when intent is consequentially ambiguous |
-| `classify` | Intake | Task type, affected surface, work shape, risk flags | Routing decisions are explicit | Inspect more evidence when stack or boundary is unknown |
+| `classify` | Intake, project map when relevant | Task type, affected surface, work shape, risk flags | Routing decisions are explicit | Inspect more evidence when stack or boundary is unknown |
 | `decompose` | Oversized outcome | Parent goal, child outcomes, dependencies, integration proof | Every child is independently reviewable and verifiable | Return to intake when slices still hide product decisions |
 | `clarify-confirm` | Unknowns or judgment trigger | Accepted scope, non-goals, decision record when lasting | Human-owned choices are authoritative | Block mutation while a required decision is open |
 | `analyze` | Confirmed outcome | Execution path, change map, boundary ownership, proof path | The smallest credible change surface is known | Continue analysis or return to clarify when direction changes |
@@ -82,6 +90,8 @@ finding cannot be deferred while marking the task complete.
 ## Artifact Policy
 
 - Read-only requests do not create harness artifacts.
+- An adopted `.harness/project-map.md` is a compact consumer-owned orientation
+  artifact. Generated discovery caches remain ignored local runtime data.
 - Bounded changes keep the plan in working context and use Git, tests, and the
   final report as evidence.
 - Durable or decomposed work uses one evolving task directory. Keep parent
@@ -89,6 +99,8 @@ finding cannot be deferred while marking the task complete.
 - Promote only lasting product or architecture choices into `.harness/decisions/`.
 - Generated logs, caches, session state, and reproducible test output are local
   runtime data, not repository truth.
+- When a change invalidates the project map, report the harness delta and update
+  it only when the accepted scope includes that documentation change.
 
 ## Completion Standard
 

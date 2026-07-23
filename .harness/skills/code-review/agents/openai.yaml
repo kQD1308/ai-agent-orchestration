@@ -1,4 +1,0 @@
-interface:
-  display_name: "Code Review"
-  short_description: "Review correctness and maintainability"
-  default_prompt: "Review the final diff against scope, execution rules, selected skills, and validation evidence."

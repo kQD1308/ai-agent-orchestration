@@ -1,0 +1,4 @@
+interface:
+  display_name: "Code Review"
+  short_description: "Review change quality and skill compliance"
+  default_prompt: "Use $code-review to review the completed changes for correctness, clean design, skill compliance, and validation gaps."

@@ -4,6 +4,14 @@ Use this contract after architecture analysis identifies the affected workspace
 and boundary. Skills add execution rules; they do not choose product scope or
 override repository-local conventions.
 
+Codex discovers repository skills under `.agents/skills/`. The optional
+`project-overview` skill can build or refresh orientation before boundary
+analysis, but its map does not replace the task-specific Stack Profile below.
+
+Use `brainstorming` for read-only problem framing, evidence gathering, option
+comparison, and debate before a direction is accepted. It must not implement
+the selected option or create task artifacts in the same discussion.
+
 ## Stack Profile
 
 Build a profile from repository evidence before selecting a framework skill:
