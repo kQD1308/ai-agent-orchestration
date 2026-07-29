@@ -56,7 +56,8 @@ entry_words="$(awk '{ count += NF } END { print count }' \
 [[ "$entry_words" -le 1800 ]] || fail "entry context is too large: $entry_words words"
 
 if grep -R -n '/Users/' \
-  "$root/AGENTS.md" "$root/.harness/docs" "$root/.agents/skills" "$root/.harness/templates"; then
+  "$root/AGENTS.md" "$root/.harness/docs" "$root/.agents/skills" \
+  "$root/.harness/templates" "$root/.harness/reviewers.json"; then
   fail 'portable payload contains an absolute user path'
 fi
 
@@ -92,7 +93,7 @@ for reference in \
   [[ -f "$root/$reference" ]] || fail "missing skill reference: $reference"
 done
 
-for skill in engineering-execution code-review project-overview brainstorming backend-drf frontend-react mobile-react-native devops-k8s commit-code create-pr; do
+for skill in engineering-execution code-review project-overview brainstorming backend-drf frontend-react mobile-react-native devops-k8s commit-code create-pr antigravity-code-review cross-code-review; do
   [[ -f "$root/.agents/skills/$skill/SKILL.md" ]] || fail "router skill is missing: $skill"
 done
 
@@ -107,7 +108,122 @@ require .agents/skills/brainstorming/SKILL.md 'Remain read-only'
 require .agents/skills/brainstorming/SKILL.md 'never edit files'
 require .agents/skills/brainstorming/SKILL.md 'Steelman the strongest case'
 require .agents/skills/brainstorming/SKILL.md 'End with the concrete decision'
+require .agents/skills/antigravity-code-review/SKILL.md '.harness/reviewers.json'
+require .agents/skills/antigravity-code-review/SKILL.md 'review-only by instruction rather than OS enforcement'
+require .agents/skills/antigravity-code-review/SKILL.md 'contain exactly one unique logical reviewer'
+require .agents/skills/antigravity-code-review/SKILL.md 'unsupported-provider'
+require .agents/skills/antigravity-code-review/SKILL.md 'scripts/fingerprint-target.sh'
+require .agents/skills/antigravity-code-review/SKILL.md 'Never ask the reviewer to write a file'
+require .agents/skills/antigravity-code-review/SKILL.md '--dangerously-skip-permissions'
+require .agents/skills/cross-code-review/SKILL.md 'Never use majority voting'
+require .agents/skills/cross-code-review/SKILL.md 'references/synthesis-contract.md'
+require .agents/skills/cross-code-review/SKILL.md 'Targeted Rebuttal Round'
+require .agents/skills/cross-code-review/SKILL.md 'skip_permissions'
+require .agents/skills/cross-code-review/SKILL.md '--ask-for-approval never'
+require .agents/skills/cross-code-review/references/synthesis-contract.md 'max_rounds'
+require .agents/skills/cross-code-review/references/synthesis-contract.md 'explicit repository root'
+require .agents/skills/cross-code-review/references/synthesis-contract.md '## Target Stability Gate'
+require .agents/skills/cross-code-review/references/synthesis-contract.md 'immediately before the final verdict'
+require .agents/skills/cross-code-review/references/rebuttal-brief.md 'debate_round'
+require .agents/skills/cross-code-review/references/rebuttal-brief.md 'target_fingerprint_algorithm=git-review-target-v1'
+require .harness/docs/SKILL_CONTRACT.md '`antigravity-code-review`'
+require .harness/docs/SKILL_CONTRACT.md '`cross-code-review`'
+require .harness/reviewers.json '"gemini-3.6-flash-high"'
+require .harness/reviewers.json '"gpt-5.6-terra"'
+require .harness/reviewers.json '"skip_permissions": true'
+require .harness/reviewers.json '"target_mutation_policy": "detect-and-block"'
+require .harness/reviewers.json '"sandbox": "read-only"'
+require .harness/reviewers.json '"approval_policy": "never"'
+require .harness/reviewers.json '"targeted-rebuttal"'
+require .harness/reviewers.json '"max_rounds": 1'
+jq -e '
+  .reviewers.gpt.provider.kind == "codex" and
+  .reviewers.gpt.provider.model == "gpt-5.6-terra" and
+  .reviewers.gpt.runtime.sandbox == "read-only" and
+  .reviewers.gpt.runtime.approval_policy == "never"
+' "$root/.harness/reviewers.json" >/dev/null || fail 'Codex reviewer defaults are invalid'
+require .harness/templates/reviewer-brief.md 'Target fingerprint'
+require .harness/templates/reviewer-brief.md 'Target fingerprint command'
+require .harness/templates/reviewer-brief.md 'review_package_id'
+require .harness/templates/reviewer-brief.md 'repository_root={{repository_root}}'
+require .harness/templates/reviewer-brief.md 'target_fingerprint_algorithm=git-review-target-v1'
 [[ ! -e "$root/.harness/skills" ]] || fail 'legacy .harness/skills payload still exists'
+
+fingerprint_script="$root/.agents/skills/antigravity-code-review/scripts/fingerprint-target.sh"
+[[ -x "$fingerprint_script" ]] || fail 'target fingerprint helper is missing or not executable'
+bash -n "$fingerprint_script"
+
+fingerprint_temp="$(mktemp -d)"
+trap 'rm -rf "$fingerprint_temp"' EXIT
+git -C "$fingerprint_temp" init -q
+git -C "$fingerprint_temp" config user.name 'Harness Test'
+git -C "$fingerprint_temp" config user.email 'harness@example.invalid'
+git -C "$fingerprint_temp" config commit.gpgsign false
+printf 'base\n' >"$fingerprint_temp/tracked.txt"
+git -C "$fingerprint_temp" add tracked.txt
+git -C "$fingerprint_temp" commit -qm 'base'
+fingerprint_base="$(git -C "$fingerprint_temp" rev-parse HEAD)"
+
+clean_fingerprint="$($fingerprint_script --repository "$fingerprint_temp" --base "$fingerprint_base")"
+[[ "$clean_fingerprint" == "$($fingerprint_script --repository "$fingerprint_temp" --base "$fingerprint_base")" ]] || \
+  fail 'working-tree fingerprint is not reproducible'
+
+printf 'unstaged\n' >>"$fingerprint_temp/tracked.txt"
+unstaged_fingerprint="$($fingerprint_script --repository "$fingerprint_temp" --base "$fingerprint_base")"
+[[ "$unstaged_fingerprint" != "$clean_fingerprint" ]] || fail 'unstaged content did not change fingerprint'
+
+git -C "$fingerprint_temp" add tracked.txt
+staged_fingerprint="$($fingerprint_script --repository "$fingerprint_temp" --base "$fingerprint_base")"
+[[ "$staged_fingerprint" == "$unstaged_fingerprint" ]] || fail 'staging changed the target content fingerprint'
+
+printf 'untracked\n' >"$fingerprint_temp/untracked.txt"
+untracked_fingerprint="$($fingerprint_script --repository "$fingerprint_temp" --base "$fingerprint_base")"
+[[ "$untracked_fingerprint" != "$staged_fingerprint" ]] || fail 'untracked content did not change fingerprint'
+chmod +x "$fingerprint_temp/untracked.txt"
+executable_fingerprint="$($fingerprint_script --repository "$fingerprint_temp" --base "$fingerprint_base")"
+[[ "$executable_fingerprint" != "$untracked_fingerprint" ]] || fail 'untracked mode did not change fingerprint'
+printf 'mutated\n' >>"$fingerprint_temp/untracked.txt"
+[[ "$($fingerprint_script --repository "$fingerprint_temp" --base "$fingerprint_base")" != "$executable_fingerprint" ]] || \
+  fail 'untracked mutation did not change fingerprint'
+
+git -C "$fingerprint_temp" add untracked.txt
+git -C "$fingerprint_temp" commit -qm 'head'
+fingerprint_head="$(git -C "$fingerprint_temp" rev-parse HEAD)"
+range_fingerprint="$($fingerprint_script --repository "$fingerprint_temp" --base "$fingerprint_base" --head "$fingerprint_head")"
+printf 'ignored for commit range\n' >"$fingerprint_temp/working-tree-only.txt"
+[[ "$range_fingerprint" == "$($fingerprint_script --repository "$fingerprint_temp" --base "$fingerprint_base" --head "$fingerprint_head")" ]] || \
+  fail 'commit-range fingerprint included working-tree content'
+
+git -C "$fingerprint_temp" config core.filemode false
+tracked_mode_before="$($fingerprint_script --repository "$fingerprint_temp" --base "$fingerprint_head")"
+chmod +x "$fingerprint_temp/tracked.txt"
+tracked_mode_after="$($fingerprint_script --repository "$fingerprint_temp" --base "$fingerprint_head")"
+[[ "$tracked_mode_after" != "$tracked_mode_before" ]] || \
+  fail 'tracked mode did not change fingerprint when core.filemode=false'
+chmod -x "$fingerprint_temp/tracked.txt"
+
+printf 'external-a\nexternal-b\nexternal-dir/\n' >>"$fingerprint_temp/.git/info/exclude"
+printf 'same external content\n' >"$fingerprint_temp/external-a"
+printf 'same external content\n' >"$fingerprint_temp/external-b"
+mkdir -p "$fingerprint_temp/external-dir"
+ln -s external-a "$fingerprint_temp/link"
+link_a_fingerprint="$($fingerprint_script --repository "$fingerprint_temp" --base "$fingerprint_head")"
+rm "$fingerprint_temp/link"
+ln -s external-b "$fingerprint_temp/link"
+link_b_fingerprint="$($fingerprint_script --repository "$fingerprint_temp" --base "$fingerprint_head")"
+[[ "$link_a_fingerprint" != "$link_b_fingerprint" ]] || fail 'symlink retarget did not change fingerprint'
+printf 'changed external content\n' >"$fingerprint_temp/external-b"
+[[ "$link_b_fingerprint" == "$($fingerprint_script --repository "$fingerprint_temp" --base "$fingerprint_head")" ]] || \
+  fail 'external symlink target content changed fingerprint'
+rm "$fingerprint_temp/link"
+ln -s $'external-b\n' "$fingerprint_temp/link"
+newline_link_fingerprint="$($fingerprint_script --repository "$fingerprint_temp" --base "$fingerprint_head")"
+[[ "$newline_link_fingerprint" != "$link_b_fingerprint" ]] || \
+  fail 'trailing newline in symlink target did not change fingerprint'
+ln -s external-dir "$fingerprint_temp/directory-link"
+ln -s missing-target "$fingerprint_temp/dangling-link"
+directory_link_fingerprint="$($fingerprint_script --repository "$fingerprint_temp" --base "$fingerprint_head")"
+[[ -n "$directory_link_fingerprint" ]] || fail 'directory or dangling symlink could not be fingerprinted'
 
 while IFS= read -r metadata; do
   skill="$(basename "$(dirname "$(dirname "$metadata")")")"

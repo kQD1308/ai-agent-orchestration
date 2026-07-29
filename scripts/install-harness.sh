@@ -170,6 +170,17 @@ install_skill() {
   install_path "$relative"
 }
 
+install_reviewer_config() {
+  local relative='.harness/reviewers.json'
+  local destination="$TARGET/$relative"
+
+  if [[ -e "$destination" ]]; then
+    echo "Keeping consumer reviewer config: $relative"
+    return 0
+  fi
+  install_path "$relative"
+}
+
 remove_legacy_skill_payload() {
   local relative='.harness/skills'
   local destination="$TARGET/$relative"
@@ -271,7 +282,7 @@ core_paths=(
 
 core_skills=(engineering-execution code-review project-overview brainstorming)
 specialized_skills=(backend-drf frontend-react mobile-react-native devops-k8s)
-workflow_skills=(commit-code create-pr)
+workflow_skills=(commit-code create-pr antigravity-code-review cross-code-review)
 
 echo "Installing harness profile '$PROFILE' into: $TARGET"
 install_agent_entrypoint
@@ -288,6 +299,7 @@ if [[ "$PROFILE" == "detected" ]]; then
   done < <("$SCRIPT_DIR/detect-skills.sh" --target "$TARGET" --names-only)
 elif [[ "$PROFILE" == "full" ]]; then
   selected_skills+=("${specialized_skills[@]}" "${workflow_skills[@]}")
+  install_reviewer_config
 fi
 
 for skill in "${selected_skills[@]}"; do

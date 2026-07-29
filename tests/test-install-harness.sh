@@ -21,6 +21,8 @@ touch "$core/manage.py"
 [[ -f "$core/.agents/skills/brainstorming/SKILL.md" ]]
 [[ -f "$core/.agents/skills/brainstorming/agents/openai.yaml" ]]
 [[ ! -e "$core/.agents/skills/backend-drf" ]]
+[[ ! -e "$core/.agents/skills/antigravity-code-review" ]]
+[[ ! -e "$core/.harness/reviewers.json" ]]
 [[ ! -e "$core/.harness/skills" ]]
 (
   cd "$core/.agents/skills/engineering-execution"
@@ -46,7 +48,7 @@ printf '{"dependencies":{"react":"latest","react-dom":"latest"}}\n' >"$detected/
 full="$temp/full"
 mkdir -p "$full"
 "$installer" --target "$full" --profile full >/dev/null
-for skill in engineering-execution code-review project-overview brainstorming backend-drf frontend-react mobile-react-native devops-k8s commit-code create-pr; do
+for skill in engineering-execution code-review project-overview brainstorming backend-drf frontend-react mobile-react-native devops-k8s commit-code create-pr antigravity-code-review cross-code-review; do
   [[ -f "$full/.agents/skills/$skill/SKILL.md" ]]
 done
 for reference in \
@@ -55,7 +57,35 @@ for reference in \
   devops-k8s/references/ci-cd-docker-k8s.md; do
   [[ -f "$full/.agents/skills/$reference" ]]
 done
+[[ -f "$full/.agents/skills/cross-code-review/references/synthesis-contract.md" ]]
+[[ -f "$full/.agents/skills/cross-code-review/references/rebuttal-brief.md" ]]
+[[ -x "$full/.agents/skills/antigravity-code-review/scripts/fingerprint-target.sh" ]]
+[[ -f "$full/.harness/reviewers.json" ]]
+grep -Fq '"skip_permissions": true' "$full/.harness/reviewers.json"
+grep -Fq '"target_mutation_policy": "detect-and-block"' "$full/.harness/reviewers.json"
+jq -e '
+  .reviewers.gpt.provider.kind == "codex" and
+  .reviewers.gpt.provider.model == "gpt-5.6-terra" and
+  .reviewers.gpt.runtime.sandbox == "read-only" and
+  .reviewers.gpt.runtime.approval_policy == "never"
+' "$full/.harness/reviewers.json" >/dev/null
 [[ ! -e "$full/.harness/tasks/TSK-001" ]]
+
+printf '{"consumer_model":"keep-me"}\n' >"$full/.harness/reviewers.json"
+cp "$full/.harness/reviewers.json" "$temp/expected-reviewers.json"
+"$installer" --target "$full" --profile full --force >/dev/null
+cmp "$temp/expected-reviewers.json" "$full/.harness/reviewers.json"
+
+full_force="$temp/full-force"
+mkdir -p "$full_force"
+"$installer" --target "$full_force" --profile full --force >/dev/null
+grep -Fq '"skip_permissions": true' "$full_force/.harness/reviewers.json"
+jq -e '
+  .reviewers.gpt.provider.kind == "codex" and
+  .reviewers.gpt.provider.model == "gpt-5.6-terra" and
+  .reviewers.gpt.runtime.sandbox == "read-only" and
+  .reviewers.gpt.runtime.approval_policy == "never"
+' "$full_force/.harness/reviewers.json" >/dev/null
 
 merge="$temp/merge"
 mkdir -p "$merge"

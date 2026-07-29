@@ -1,0 +1,6 @@
+interface:
+  display_name: "Cross Code Review"
+  short_description: "Cross-review changes with GPT and Gemini"
+  default_prompt: "Use $cross-code-review to run independent GPT and Gemini reviews and reconcile the evidence."
+policy:
+  allow_implicit_invocation: false
