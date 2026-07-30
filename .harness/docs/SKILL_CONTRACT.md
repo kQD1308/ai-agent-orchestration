@@ -69,10 +69,22 @@ only when the accepted outcome crosses that boundary and needs its rules.
 the human requests a commit, commit message, pull request, or PR content. They
 are not selected from the application stack.
 
-When installed by the `full` profile, `antigravity-code-review` and
-`cross-code-review` are explicit external-review workflows. Use them only when
-the human requests the corresponding provider or cross-model review. Read
-provider and model policy from `.harness/reviewers.json`; do not infer external
+When installed by the `full` profile, `captain-lead-orchestration` is an
+explicit execution workflow. Use it only when the human names an existing
+Harness task and asks for delegated execution. The current agent retains scope,
+review, acceptance, and closeout authority while the configured task lead owns
+the task's implementation and validation states.
+
+`captain-fleet-orchestration` is the explicit parent-task scheduler. Use it
+when the human names an existing Harness parent and requests dependency-aware
+child execution. It decides between one lead, sequential fresh leads, and
+parallel isolated worktrees; every child still uses the
+`captain-lead-orchestration` contract, and the current agent owns integration.
+
+The `antigravity-code-review` and `cross-code-review` skills are explicit
+external-review workflows. Use them only when the human requests the
+corresponding provider or cross-model review. Read external task-lead, reviewer,
+model, and Herdr policy from `.harness/reviewers.json`; do not infer external
 dispatch authority from the ordinary mandatory `code-review` gate.
 
 ## Applicable Rule Compilation

@@ -40,6 +40,8 @@ try {
     Assert-True (Test-Path (Join-Path $core '.agents/skills/engineering-execution/SKILL.md') -PathType Leaf) 'Core profile omitted engineering-execution'
     Assert-True (Test-Path (Join-Path $core '.agents/skills/project-overview/references/project-map-contract.md') -PathType Leaf) 'Core profile omitted project-overview references'
     Assert-True (-not (Test-Path (Join-Path $core '.agents/skills/backend-drf'))) 'Core profile installed a specialized skill'
+    Assert-True (-not (Test-Path (Join-Path $core '.agents/skills/captain-lead-orchestration'))) 'Core profile installed captain orchestration'
+    Assert-True (-not (Test-Path (Join-Path $core '.agents/skills/captain-fleet-orchestration'))) 'Core profile installed captain fleet orchestration'
     Assert-True (-not (Test-Path (Join-Path $core '.harness/reviewers.json'))) 'Core profile installed reviewer config'
     Assert-FileContent -Path (Join-Path $core '.gitignore') -Text '.harness/runtime/'
 
@@ -53,6 +55,8 @@ try {
     Assert-True (Test-Path (Join-Path $detected '.agents/skills/frontend-react/SKILL.md') -PathType Leaf) 'Detected profile missed React evidence'
     Assert-True (-not (Test-Path (Join-Path $detected '.agents/skills/backend-drf'))) 'Detected profile guessed Django without evidence'
     Assert-True (-not (Test-Path (Join-Path $detected '.agents/skills/create-pr'))) 'Detected profile installed an explicit workflow skill'
+    Assert-True (-not (Test-Path (Join-Path $detected '.agents/skills/captain-lead-orchestration'))) 'Detected profile installed captain orchestration'
+    Assert-True (-not (Test-Path (Join-Path $detected '.agents/skills/captain-fleet-orchestration'))) 'Detected profile installed captain fleet orchestration'
 
     $full = Join-Path $Temp 'full'
     New-Item -ItemType Directory -Path $full -Force | Out-Null
@@ -60,11 +64,17 @@ try {
     foreach ($skill in @(
         'engineering-execution', 'code-review', 'project-overview', 'brainstorming',
         'backend-drf', 'frontend-react', 'mobile-react-native', 'devops-k8s',
-        'commit-code', 'create-pr', 'antigravity-code-review', 'cross-code-review'
+        'commit-code', 'create-pr', 'captain-lead-orchestration',
+        'captain-fleet-orchestration',
+        'antigravity-code-review', 'cross-code-review'
     )) {
         Assert-True (Test-Path (Join-Path $full ".agents/skills/$skill/SKILL.md") -PathType Leaf) "Full profile omitted $skill"
     }
     $reviewers = Join-Path $full '.harness/reviewers.json'
+    Assert-FileContent -Path $reviewers -Text '"model": "gpt-5.6-terra"'
+    Assert-FileContent -Path $reviewers -Text '"sandbox": "workspace-write"'
+    Assert-True (Test-Path (Join-Path $full '.harness/templates/task-lead-brief.md') -PathType Leaf) 'Full profile omitted task lead brief'
+    Assert-True (Test-Path (Join-Path $full '.harness/templates/fleet-plan.md') -PathType Leaf) 'Full profile omitted fleet plan'
     Assert-FileContent -Path $reviewers -Text '"target_mutation_policy": "detect-and-block"'
     [System.IO.File]::WriteAllText($reviewers, '{"consumer_model":"keep-me"}')
     & $Installer -Target $full -Profile full -Force -Yes | Out-Null

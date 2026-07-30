@@ -327,7 +327,7 @@ foreach ($path in @('.harness/README.md', '.harness/docs', '.harness/templates')
 
 $coreSkills = @('engineering-execution', 'code-review', 'project-overview', 'brainstorming')
 $specializedSkills = @('backend-drf', 'frontend-react', 'mobile-react-native', 'devops-k8s')
-$workflowSkills = @('commit-code', 'create-pr', 'antigravity-code-review', 'cross-code-review')
+$workflowSkills = @('commit-code', 'create-pr', 'captain-lead-orchestration', 'captain-fleet-orchestration', 'antigravity-code-review', 'cross-code-review')
 $selectedSkills = New-Object System.Collections.Generic.List[string]
 foreach ($skill in $coreSkills) { $selectedSkills.Add($skill) }
 if ($InstallProfile -ceq 'detected') {

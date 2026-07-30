@@ -1,0 +1,6 @@
+interface:
+  display_name: "Captain Lead Orchestration"
+  short_description: "Dispatch Harness tasks to a Terra High lead"
+  default_prompt: "Use $captain-lead-orchestration to execute Harness task TSK-001 through a fresh Terra High task lead."
+policy:
+  allow_implicit_invocation: false

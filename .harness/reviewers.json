@@ -49,7 +49,55 @@
       }
     }
   },
+  "task_leads": {
+    "captain": {
+      "enabled": true,
+      "agent_name_template": "captain-{task_id}-{repo_hash8}",
+      "workspace": "current-repository",
+      "provider": {
+        "kind": "codex",
+        "model": "gpt-5.6-terra",
+        "effort": "high"
+      },
+      "runtime": {
+        "sandbox": "workspace-write",
+        "approval_policy": "never"
+      },
+      "lifecycle": {
+        "reuse_within_task": true,
+        "reuse_across_tasks": false,
+        "allow_nested_leads": false,
+        "fleet_workspace_override": "validated-git-worktree",
+        "single_mutating_lead_per_git_worktree": true,
+        "allow_parallel_isolated_worktrees": true
+      }
+    }
+  },
   "profiles": {
+    "captain-lead-orchestration": {
+      "task_lead": "captain",
+      "dispatch": "single",
+      "supervisor": "current-agent",
+      "require_fresh_task_lead_for_new_task": true,
+      "require_task_artifact": true
+    },
+    "captain-fleet-orchestration": {
+      "child_profile": "captain-lead-orchestration",
+      "dispatcher": "current-agent",
+      "scheduling": {
+        "strategy": "dependency-waves",
+        "max_parallel_leads": 3,
+        "parallel_isolation": "git-worktree",
+        "on_overlap": "serialize",
+        "on_cycle": "blocked"
+      },
+      "integration": {
+        "owner": "current-agent",
+        "git_history_mutation": "explicit-only",
+        "require_child_review": true,
+        "require_parent_integration_proof": true
+      }
+    },
     "antigravity-code-review": {
       "reviewers": [
         "antigravity"

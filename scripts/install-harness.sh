@@ -282,7 +282,7 @@ core_paths=(
 
 core_skills=(engineering-execution code-review project-overview brainstorming)
 specialized_skills=(backend-drf frontend-react mobile-react-native devops-k8s)
-workflow_skills=(commit-code create-pr antigravity-code-review cross-code-review)
+workflow_skills=(commit-code create-pr captain-lead-orchestration captain-fleet-orchestration antigravity-code-review cross-code-review)
 
 echo "Installing harness profile '$PROFILE' into: $TARGET"
 install_agent_entrypoint
