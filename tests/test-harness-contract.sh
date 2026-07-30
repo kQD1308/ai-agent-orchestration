@@ -159,14 +159,41 @@ git -C "$fingerprint_temp" init -q
 git -C "$fingerprint_temp" config user.name 'Harness Test'
 git -C "$fingerprint_temp" config user.email 'harness@example.invalid'
 git -C "$fingerprint_temp" config commit.gpgsign false
+printf 'tracked.txt diff=fingerprint-textconv\n' >"$fingerprint_temp/.gitattributes"
 printf 'base\n' >"$fingerprint_temp/tracked.txt"
-git -C "$fingerprint_temp" add tracked.txt
+git -C "$fingerprint_temp" add .gitattributes tracked.txt
 git -C "$fingerprint_temp" commit -qm 'base'
 fingerprint_base="$(git -C "$fingerprint_temp" rev-parse HEAD)"
 
 clean_fingerprint="$($fingerprint_script --repository "$fingerprint_temp" --base "$fingerprint_base")"
 [[ "$clean_fingerprint" == "$($fingerprint_script --repository "$fingerprint_temp" --base "$fingerprint_base")" ]] || \
   fail 'working-tree fingerprint is not reproducible'
+
+git -C "$fingerprint_temp" config diff.external false
+printf 'external-driver-a\n' >"$fingerprint_temp/tracked.txt"
+if ! external_driver_a="$($fingerprint_script --repository "$fingerprint_temp" --base "$fingerprint_base")"; then
+  fail 'external diff driver was executed for a working-tree fingerprint'
+fi
+printf 'external-driver-b\n' >"$fingerprint_temp/tracked.txt"
+if ! external_driver_b="$($fingerprint_script --repository "$fingerprint_temp" --base "$fingerprint_base")"; then
+  fail 'external diff driver was executed after tracked content changed'
+fi
+[[ "$external_driver_a" != "$external_driver_b" ]] || \
+  fail 'external diff driver hid a tracked content change'
+git -C "$fingerprint_temp" config --unset diff.external
+
+git -C "$fingerprint_temp" config diff.fingerprint-textconv.textconv false
+printf 'textconv-a\n' >"$fingerprint_temp/tracked.txt"
+if ! textconv_a="$($fingerprint_script --repository "$fingerprint_temp" --base "$fingerprint_base")"; then
+  fail 'textconv driver was executed for a working-tree fingerprint'
+fi
+printf 'textconv-b\n' >"$fingerprint_temp/tracked.txt"
+if ! textconv_b="$($fingerprint_script --repository "$fingerprint_temp" --base "$fingerprint_base")"; then
+  fail 'textconv driver was executed after tracked content changed'
+fi
+[[ "$textconv_a" != "$textconv_b" ]] || fail 'textconv driver hid a tracked content change'
+git -C "$fingerprint_temp" config --unset diff.fingerprint-textconv.textconv
+printf 'base\n' >"$fingerprint_temp/tracked.txt"
 
 printf 'unstaged\n' >>"$fingerprint_temp/tracked.txt"
 unstaged_fingerprint="$($fingerprint_script --repository "$fingerprint_temp" --base "$fingerprint_base")"
@@ -190,6 +217,16 @@ git -C "$fingerprint_temp" add untracked.txt
 git -C "$fingerprint_temp" commit -qm 'head'
 fingerprint_head="$(git -C "$fingerprint_temp" rev-parse HEAD)"
 range_fingerprint="$($fingerprint_script --repository "$fingerprint_temp" --base "$fingerprint_base" --head "$fingerprint_head")"
+git -C "$fingerprint_temp" config diff.external false
+git -C "$fingerprint_temp" config diff.fingerprint-textconv.textconv false
+if ! configured_range_fingerprint="$($fingerprint_script \
+  --repository "$fingerprint_temp" --base "$fingerprint_base" --head "$fingerprint_head")"; then
+  fail 'external diff or textconv driver was executed for a commit-range fingerprint'
+fi
+git -C "$fingerprint_temp" config --unset diff.external
+git -C "$fingerprint_temp" config --unset diff.fingerprint-textconv.textconv
+[[ "$configured_range_fingerprint" == "$range_fingerprint" ]] || \
+  fail 'external diff configuration changed a commit-range fingerprint'
 printf 'ignored for commit range\n' >"$fingerprint_temp/working-tree-only.txt"
 [[ "$range_fingerprint" == "$($fingerprint_script --repository "$fingerprint_temp" --base "$fingerprint_base" --head "$fingerprint_head")" ]] || \
   fail 'commit-range fingerprint included working-tree content'
@@ -201,6 +238,36 @@ tracked_mode_after="$($fingerprint_script --repository "$fingerprint_temp" --bas
 [[ "$tracked_mode_after" != "$tracked_mode_before" ]] || \
   fail 'tracked mode did not change fingerprint when core.filemode=false'
 chmod -x "$fingerprint_temp/tracked.txt"
+
+submodule_source="$fingerprint_temp/.git/fingerprint-submodule-source"
+git -C "$fingerprint_temp" init -q "$submodule_source"
+git -C "$submodule_source" config user.name 'Harness Test'
+git -C "$submodule_source" config user.email 'harness@example.invalid'
+git -C "$submodule_source" config commit.gpgsign false
+printf 'clean\n' >"$submodule_source/state.txt"
+git -C "$submodule_source" add state.txt
+git -C "$submodule_source" commit -qm 'initial'
+git -c protocol.file.allow=always -C "$fingerprint_temp" \
+  submodule add -q "$submodule_source" dependency
+git -C "$fingerprint_temp" commit -qm 'add submodule'
+fingerprint_head="$(git -C "$fingerprint_temp" rev-parse HEAD)"
+dirty_submodule_error="$fingerprint_temp/.git/dirty-submodule.err"
+printf 'dirty-a\n' >"$fingerprint_temp/dependency/state.txt"
+if "$fingerprint_script" --repository "$fingerprint_temp" \
+  --base "$fingerprint_head" > /dev/null 2>"$dirty_submodule_error"; then
+  fail 'first dirty submodule state was fingerprinted'
+fi
+grep -Fq 'Dirty submodules are not supported' "$dirty_submodule_error" || \
+  fail 'dirty submodule rejection did not explain the unsupported state'
+printf 'dirty-b\n' >"$fingerprint_temp/dependency/state.txt"
+if "$fingerprint_script" --repository "$fingerprint_temp" \
+  --base "$fingerprint_head" > /dev/null 2>"$dirty_submodule_error"; then
+  fail 'second dirty submodule state was fingerprinted'
+fi
+printf 'clean\n' >"$fingerprint_temp/dependency/state.txt"
+clean_submodule_fingerprint="$($fingerprint_script \
+  --repository "$fingerprint_temp" --base "$fingerprint_head")"
+[[ -n "$clean_submodule_fingerprint" ]] || fail 'clean submodule could not be fingerprinted'
 
 printf 'external-a\nexternal-b\nexternal-dir/\n' >>"$fingerprint_temp/.git/info/exclude"
 printf 'same external content\n' >"$fingerprint_temp/external-a"
@@ -220,6 +287,13 @@ ln -s $'external-b\n' "$fingerprint_temp/link"
 newline_link_fingerprint="$($fingerprint_script --repository "$fingerprint_temp" --base "$fingerprint_head")"
 [[ "$newline_link_fingerprint" != "$link_b_fingerprint" ]] || \
   fail 'trailing newline in symlink target did not change fingerprint'
+ln -s external-a "$fingerprint_temp/--help"
+option_link_a_fingerprint="$($fingerprint_script --repository "$fingerprint_temp" --base "$fingerprint_head")"
+rm "$fingerprint_temp/--help"
+ln -s external-b "$fingerprint_temp/--help"
+option_link_b_fingerprint="$($fingerprint_script --repository "$fingerprint_temp" --base "$fingerprint_head")"
+[[ "$option_link_a_fingerprint" != "$option_link_b_fingerprint" ]] || \
+  fail 'option-like symlink retarget did not change fingerprint'
 ln -s external-dir "$fingerprint_temp/directory-link"
 ln -s missing-target "$fingerprint_temp/dangling-link"
 directory_link_fingerprint="$($fingerprint_script --repository "$fingerprint_temp" --base "$fingerprint_head")"

@@ -10,7 +10,36 @@ Usage:
 Print the canonical git-review-target-v1 fingerprint for a working tree or
 commit range. The command is read-only and includes tracked changes plus
 untracked file paths, Git modes, and contents for WORKING_TREE targets.
+Dirty initialized submodules are rejected because their nested worktree state
+cannot be represented canonically by the parent repository diff.
 EOF
+}
+
+reject_dirty_submodules() {
+  local dirty_submodules
+
+  if ! dirty_submodules="$(
+    # Expand submodule variables in the foreach shell, not in this parent shell.
+    # shellcheck disable=SC2016
+    git -C "$REPOSITORY_ROOT" submodule foreach --quiet --recursive '
+      submodule_status="$(
+        git -c core.fsmonitor=false status \
+          --porcelain=v1 --untracked-files=all --ignore-submodules=none
+      )" || exit 1
+      if test -n "$submodule_status"; then
+        printf "%s\n" "$displaypath"
+      fi
+    '
+  )"; then
+    echo "Unable to inspect submodule state" >&2
+    exit 1
+  fi
+
+  [[ -z "$dirty_submodules" ]] || {
+    echo "Dirty submodules are not supported for WORKING_TREE fingerprints:" >&2
+    printf '%s\n' "$dirty_submodules" >&2
+    exit 1
+  }
 }
 
 REPOSITORY=""
@@ -79,6 +108,7 @@ REPOSITORY_ROOT="$(cd "$REPOSITORY_ROOT" && pwd -P)"
 BASE_SHA="$(git -C "$REPOSITORY_ROOT" rev-parse --verify "${BASE}^{commit}")"
 if [[ "$HEAD_TARGET" == "WORKING_TREE" ]]; then
   HEAD_MARKER="WORKING_TREE"
+  reject_dirty_submodules
 else
   HEAD_MARKER="$(git -C "$REPOSITORY_ROOT" rev-parse --verify "${HEAD_TARGET}^{commit}")"
 fi
@@ -88,7 +118,8 @@ fi
   {
     printf 'git-review-target-v1\0base\0%s\0head\0%s\0' "$BASE_SHA" "$HEAD_MARKER"
     if [[ "$HEAD_MARKER" == "WORKING_TREE" ]]; then
-      git -c core.filemode=true diff --binary --full-index "$BASE_SHA" --
+      git -c core.filemode=true diff \
+        --no-ext-diff --no-textconv --binary --full-index "$BASE_SHA" --
       while IFS= read -r -d '' file_name; do
         file_mode="100644"
         if [[ -L "$file_name" ]]; then
@@ -97,7 +128,7 @@ fi
           file_mode="100755"
         fi
         if [[ "$file_mode" == "120000" ]]; then
-          file_hash="$(readlink -n "$file_name" | git hash-object --stdin)"
+          file_hash="$(readlink -n "./$file_name" | git hash-object --stdin)"
         else
           file_hash="$(git hash-object --no-filters -- "$file_name")"
         fi
@@ -105,7 +136,8 @@ fi
           "$file_name" "$file_mode" "$file_hash"
       done < <(git ls-files --others --exclude-standard -z | LC_ALL=C sort -z)
     else
-      git diff --binary --full-index "$BASE_SHA" "$HEAD_MARKER" --
+      git diff --no-ext-diff --no-textconv --binary --full-index \
+        "$BASE_SHA" "$HEAD_MARKER" --
     fi
   } | git hash-object --stdin
 )
