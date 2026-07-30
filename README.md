@@ -81,8 +81,8 @@ An implementation request must be made separately after a direction is chosen.
 
 After a task is complete, invoke `$code-review` to review the current changes
 for correctness, regressions, maintainability, repository conventions, selected
-skill compliance, and validation gaps. Reviews remain read-only unless fixes
-are explicitly requested.
+skill compliance, and validation gaps. Core reviews remain read-only unless
+fixes are explicitly requested.
 
 Repository orientation is available explicitly as `$project-overview` or from
 the `/skills` picker. It remains read-only unless asked to persist or refresh a
@@ -100,6 +100,25 @@ the affected workspace:
 from the application stack. Repository conventions override generic skill
 preferences.
 
+The `full` profile also installs explicit external-review workflows:
+
+- `antigravity-code-review` dispatches one configured Gemini reviewer.
+- `cross-code-review` dispatches configured GPT and Gemini reviewers in
+  parallel, optionally runs one targeted rebuttal round for material
+  disagreements, then reconciles findings by evidence instead of voting.
+
+Both workflows read provider and model settings from
+`.harness/reviewers.json`, require a Herdr-managed caller context before review
+dispatch, and keep the current synthesizing agent read-only unless fixes are
+requested separately. The full installer seeds this consumer-owned config once
+and preserves local model choices on later installs, including `--force`
+refreshes. The seeded Agy reviewer keeps sandboxing enabled and skips
+interactive permission prompts. This combination is review-only by instruction,
+not an OS-enforced read-only filesystem; the workflow recomputes the frozen
+target fingerprint after external execution and blocks on any mutation. The
+seeded Codex reviewer uses `approval_policy: never` (translated to
+`--ask-for-approval never`) together with an enforced read-only sandbox.
+
 Inspect detected skills with:
 
 ```bash
@@ -112,6 +131,21 @@ Install the latest Harness from the `main` branch into the current directory:
 
 ```bash
 curl -fsSL "https://raw.githubusercontent.com/kQD1308/ai-agent-orchestration/main/scripts/install.sh?$(date +%s)" | bash
+```
+
+From Windows PowerShell 5.1 or PowerShell 7, run the equivalent single-script
+installer and confirm non-interactively with `-Yes`:
+
+```powershell
+& ([scriptblock]::Create((irm "https://raw.githubusercontent.com/kQD1308/ai-agent-orchestration/main/scripts/install-harness.ps1"))) -Yes
+```
+
+The PowerShell script downloads the repository snapshot when invoked through
+`irm`; when run from a clone it reuses the local payload. It accepts `-Target`,
+`-Profile core|detected|full`, `-DryRun`, `-Force`, and `-SkipExisting`:
+
+```powershell
+& ([scriptblock]::Create((irm "https://raw.githubusercontent.com/kQD1308/ai-agent-orchestration/main/scripts/install-harness.ps1"))) -Profile core -DryRun -Yes
 ```
 
 The bootstrap downloads the repository snapshot into a temporary directory,
@@ -134,11 +168,18 @@ Install the default detected profile:
 scripts/install-harness.sh --target /path/to/project
 ```
 
+From a local clone on Windows:
+
+```powershell
+.\scripts\install-harness.ps1 -Target C:\path\to\project -Yes
+```
+
 Profiles:
 
 - `core`: workflow, templates, execution/review, project overview, and brainstorming skills
 - `detected`: core plus high-confidence skills found in the target; default
-- `full`: core plus all bundled stack and explicit workflow skills
+- `full`: core plus all bundled stack and explicit workflow skills, including
+  the optional external-review profiles
 
 Existing harness files are kept by default. The installer appends a marked
 Harness block to an existing consumer-owned `AGENTS.md`; `--force` backs up and
@@ -168,4 +209,6 @@ scripts/validate-harness.sh
 
 Validation covers documentation invariants, entry-context size, skill metadata
 and references, stack-routing fixtures, installer profiles, backup behavior,
-dry-run isolation, shell syntax, and whitespace errors.
+dry-run isolation, Bash and PowerShell installer contracts, shell syntax, and
+whitespace errors. PowerShell runtime tests run automatically when `pwsh` is
+available.

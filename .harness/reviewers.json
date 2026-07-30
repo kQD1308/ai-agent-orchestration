@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "herdr": {
+    "session": {
+      "strategy": "current-context-or-fallback",
+      "environment_flag": "HERDR_ENV",
+      "fallback_name": "code-review",
+      "fallback_action": "create-or-attach-then-resume",
+      "on_ambiguous": "blocked"
+    },
+    "required_protocol": 17,
+    "timeout_ms": 600000,
+    "reuse_matching_agents": true,
+    "pane": {
+      "strategy": "split-current",
+      "preserve_cwd": true,
+      "focus": false
+    }
+  },
+  "reviewers": {
+    "antigravity": {
+      "enabled": true,
+      "agent_name_template": "review-gemini-{repo_hash8}",
+      "workspace": "current-repository",
+      "provider": {
+        "kind": "agy",
+        "model": "gemini-3.6-flash-high",
+        "effort": "high"
+      },
+      "runtime": {
+        "mode": "plan",
+        "sandbox": true,
+        "skip_permissions": true,
+        "target_mutation_policy": "detect-and-block"
+      }
+    },
+    "gpt": {
+      "enabled": true,
+      "agent_name_template": "review-gpt-{repo_hash8}",
+      "workspace": "current-repository",
+      "provider": {
+        "kind": "codex",
+        "model": "gpt-5.6-terra",
+        "effort": "high"
+      },
+      "runtime": {
+        "sandbox": "read-only",
+        "approval_policy": "never"
+      }
+    }
+  },
+  "profiles": {
+    "antigravity-code-review": {
+      "reviewers": [
+        "antigravity"
+      ],
+      "dispatch": "single",
+      "synthesizer": "current-agent",
+      "require_all": true
+    },
+    "cross-code-review": {
+      "reviewers": [
+        "gpt",
+        "antigravity"
+      ],
+      "dispatch": "parallel",
+      "synthesizer": "current-agent",
+      "require_all": true,
+      "disagreement_policy": "evidence-first",
+      "debate": {
+        "enabled": true,
+        "mode": "targeted-rebuttal",
+        "trigger": "material-disagreement",
+        "max_rounds": 1,
+        "mediator": "current-agent",
+        "blind_initial_pass": true,
+        "require_new_correlation": true
+      }
+    }
+  }
+}

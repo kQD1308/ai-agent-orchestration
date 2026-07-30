@@ -1,0 +1,6 @@
+interface:
+  display_name: "Antigravity Code Review"
+  short_description: "Review changes with Gemini Flash High"
+  default_prompt: "Use $antigravity-code-review to independently review the current changes through Antigravity."
+policy:
+  allow_implicit_invocation: false
