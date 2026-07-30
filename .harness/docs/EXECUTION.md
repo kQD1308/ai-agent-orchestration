@@ -37,6 +37,9 @@ Before editing, record in the working plan:
   separate when combining them would create multiple reasons to change.
 - Add or update proof for changed behavior when executable proof is feasible.
 - Handle relevant error, empty, loading, permission, and failure paths.
+- Capture explicit human corrections in working context or the active durable
+  plan, reconcile their outcome/scope/proof impact, and stop affected work until
+  the new direction is reflected in the execution path.
 - Stop before widening scope, changing architecture direction, weakening proof,
   or performing an unapproved difficult-to-recover action.
 
@@ -82,6 +85,8 @@ Before validation:
 
 - Recheck changed file responsibilities, dependency direction, duplication,
   error paths, and unresolved `MUST` rules.
+- Confirm the implementation and proof reflect the latest captured human
+  direction and no superseded decision remains active.
 
 ## Exception Contract
 

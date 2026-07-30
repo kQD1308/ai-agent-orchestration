@@ -87,15 +87,45 @@ analyze
 Review is a gate, not commentary. A hard execution, skill, security, or proof
 finding cannot be deferred while marking the task complete.
 
+## Human Feedback And Correction Loop
+
+Explicit human corrections during active work are authoritative inputs, not
+informal commentary. Stop the affected work at a safe boundary and capture the
+correction before continuing:
+
+```text
+execute | validate | review
+  -> human correction
+  -> capture the directive, impact, and superseded decision
+  -> update the accepted outcome, scope, plan, and proof
+  -> clarify-confirm when consequential ambiguity remains; otherwise analyze
+  -> execute -> validate -> review
+```
+
+Keep clarifications that do not change the accepted direction in working
+context. Record corrections in the active task plan for durable or decomposed
+work, including what they supersede and how they were resolved. If a correction
+changes the accepted outcome, scope, execution direction, or proof and no
+durable task plan exists, reclassify the work as durable and create one before
+resuming. Any validation or review invalidated by the correction must be rerun.
+
+At closeout, classify captured decisions. Keep task-local choices in the task
+record. Propose lasting product or architecture choices for promotion into
+`.harness/decisions/`, and propose reusable agent or process rules as Harness
+contract changes. Promote them only after human confirmation unless the human
+already explicitly requested durable recording.
+
 ## Artifact Policy
 
 - Read-only requests do not create harness artifacts.
 - An adopted `.harness/project-map.md` is a compact consumer-owned orientation
   artifact. Generated discovery caches remain ignored local runtime data.
 - Bounded changes keep the plan in working context and use Git, tests, and the
-  final report as evidence.
+  final report as evidence unless a material human correction requires durable
+  capture.
 - Durable or decomposed work uses one evolving task directory. Keep parent
-  progress, task-local decisions, recovery, and validation current.
+  progress, human corrections, task-local decisions, recovery, and validation
+  current.
 - Promote only lasting product or architecture choices into `.harness/decisions/`.
 - Generated logs, caches, session state, and reproducible test output are local
   runtime data, not repository truth.
