@@ -127,66 +127,85 @@ scripts/detect-skills.sh --target /path/to/project
 
 ## Install
 
-Install the latest Harness from the `main` branch into the current directory:
+### macOS/Linux (Bash)
+
+Install the latest Harness from the `main` branch into the current directory
+using the default `detected` profile:
 
 ```bash
 curl -fsSL "https://raw.githubusercontent.com/kQD1308/ai-agent-orchestration/main/scripts/install.sh?$(date +%s)" | bash
 ```
 
-From Windows PowerShell 5.1 or PowerShell 7, run the equivalent single-script
-installer and confirm non-interactively with `-Yes`:
-
-```powershell
-& ([scriptblock]::Create((irm "https://raw.githubusercontent.com/kQD1308/ai-agent-orchestration/main/scripts/install-harness.ps1"))) -Yes
-```
-
-The PowerShell script downloads the repository snapshot when invoked through
-`irm`; when run from a clone it reuses the local payload. It accepts `-Target`,
-`-Profile core|detected|full`, `-DryRun`, `-Force`, and `-SkipExisting`:
-
-```powershell
-& ([scriptblock]::Create((irm "https://raw.githubusercontent.com/kQD1308/ai-agent-orchestration/main/scripts/install-harness.ps1"))) -Profile core -DryRun -Yes
-```
-
-The bootstrap downloads the repository snapshot into a temporary directory,
-then runs the regular installer with `--target` set to the current directory.
-Pass installer options after `bash -s --` when needed:
+Install everything, including all bundled skills and the external-review
+configuration:
 
 ```bash
-curl -fsSL "https://raw.githubusercontent.com/kQD1308/ai-agent-orchestration/main/scripts/install.sh?$(date +%s)" | bash -s -- --profile core --dry-run
+curl -fsSL "https://raw.githubusercontent.com/kQD1308/ai-agent-orchestration/main/scripts/install.sh?$(date +%s)" | bash -s -- --profile full
 ```
 
-Preview a detected-stack installation:
+From a local clone, specify the target directory explicitly:
 
 ```bash
-scripts/install-harness.sh --target /path/to/project --dry-run
+scripts/install-harness.sh --target /path/to/project --profile full
 ```
 
-Install the default detected profile:
+Pass remote-installer options after `bash -s --`. The remote bootstrap uses the
+current directory when `--target` is omitted; the local installer requires it.
 
-```bash
-scripts/install-harness.sh --target /path/to/project
-```
+| Option | Description |
+| --- | --- |
+| `--target PATH`, `--directory PATH` | Install into `PATH`. |
+| `--profile core\|detected\|full` | Select the payload profile; defaults to `detected`. |
+| `--dry-run` | Preview changes without writing files. |
+| `--force` | Back up and refresh Harness-owned files and the Harness block in `AGENTS.md`. |
+| `--skip-existing` | Keep existing files; this is the default behavior. |
+| `--help` | Show installer help. |
 
-From a local clone on Windows:
+### Windows (PowerShell 5.1+ / PowerShell 7)
+
+Install everything, including all bundled skills and the external-review
+configuration. `-Yes` skips the interactive confirmation:
 
 ```powershell
-.\scripts\install-harness.ps1 -Target C:\path\to\project -Yes
+& ([scriptblock]::Create((irm "https://raw.githubusercontent.com/kQD1308/ai-agent-orchestration/main/scripts/install-harness.ps1"))) -Profile full -Yes
 ```
 
-Profiles:
+From a local clone:
 
-- `core`: workflow, templates, execution/review, project overview, and brainstorming skills
-- `detected`: core plus high-confidence skills found in the target; default
-- `full`: core plus all bundled stack and explicit workflow skills, including
-  the optional external-review profiles
+```powershell
+.\scripts\install-harness.ps1 -Target C:\path\to\project -Profile full -Yes
+```
 
-Existing harness files are kept by default. The installer appends a marked
-Harness block to an existing consumer-owned `AGENTS.md`; `--force` backs up and
-refreshes only that block plus selected same-named skills and harness-owned
-targets, and removes the backed-up legacy `.harness/skills` payload. Source task
-history, source decisions, and local runtime state are never copied into
-consumers.
+The remote PowerShell command downloads a repository snapshot; the local script
+reuses the clone. `-Target` defaults to the current directory.
+
+| Option | Description |
+| --- | --- |
+| `-Target PATH`, `-Directory PATH` | Install into `PATH`; defaults to the current directory. |
+| `-Profile core\|detected\|full` | Select the payload profile; defaults to `detected`. |
+| `-DryRun` | Preview changes without writing files. |
+| `-Force` | Back up and refresh Harness-owned files and the Harness block in `AGENTS.md`. |
+| `-SkipExisting` | Keep existing files; this is the default behavior. |
+| `-Yes` | Skip the interactive confirmation. |
+
+### Profiles and installer behavior
+
+- `core`: core workflow, review, project overview, and brainstorming skills
+- `detected`: `core` plus high-confidence stack skills detected in the target;
+  this is the default
+- `full`: all bundled stack and workflow skills plus
+  `.harness/reviewers.json`
+
+Existing Harness files are kept by default. An existing consumer-owned
+`.harness/reviewers.json` is preserved, including during forced refreshes. Do
+not combine `--force` with `--skip-existing`, or `-Force` with
+`-SkipExisting`.
+
+The installer appends a marked Harness block to an existing consumer-owned
+`AGENTS.md`. Force mode backs up and refreshes only that block plus selected
+same-named skills and Harness-owned targets, and removes the backed-up legacy
+`.harness/skills` payload. Source task history, source decisions, and local
+runtime state are never copied into consumers.
 
 ## Repository State
 
