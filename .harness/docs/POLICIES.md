@@ -44,6 +44,42 @@ What continues after approval
 Record lasting product or architecture decisions under `.harness/decisions/`.
 Keep task-local choices in the durable task plan when one exists.
 
+## Human Corrections During Active Work
+
+When the human corrects or refines intent during execution, validation, or
+review:
+
+- Treat the newest explicit direction as authoritative within the authorized
+  task scope.
+- Stop affected work at a safe boundary before continuing the superseded path.
+- Capture the directive, its outcome/scope/proof impact, the decision it
+  supersedes, and its resolution in working context or the active durable plan.
+- If the correction changes the accepted outcome, scope, execution direction,
+  or proof and no durable task plan exists, reclassify the task as durable and
+  create one before resuming.
+- Update the accepted outcome, scope, plan, and proof path before resuming.
+- Return to `clarify-confirm` when the correction leaves consequential
+  ambiguity; otherwise return to `analyze` and replan the affected work.
+- Rerun any validation and review whose evidence the correction invalidated.
+
+Do not silently replace the earlier decision. Preserve enough history to show
+which direction is current and why the implementation changed.
+
+## Decision Promotion At Closeout
+
+Review captured human corrections and task decisions before closing:
+
+- Keep implementation details and task-local choices in the task record.
+- Propose lasting product or architecture choices for promotion into
+  `.harness/decisions/`.
+- Propose reusable agent or process rules as changes to the appropriate Harness
+  contract or repository instruction.
+
+Ask for human confirmation before creating a promoted durable record unless the
+human already explicitly requested that recording. Record whether each proposal
+was promoted, kept task-local, or declined; do not promote temporary preferences
+or incidental implementation details.
+
 ## Scope And Execution
 
 - A feature cannot add capability outside accepted behavior.
@@ -63,5 +99,6 @@ production proof.
 ## Closeout
 
 Report the outcome, important changed surfaces, checks and results, skipped
-proof and why, residual risk, durable decisions, and unattempted work. A parent
-task cannot close until child outcomes and integration proof are complete.
+proof and why, residual risk, decision-promotion results, durable decisions, and
+unattempted work. A parent task cannot close until child outcomes and
+integration proof are complete.

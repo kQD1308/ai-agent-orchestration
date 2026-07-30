@@ -79,6 +79,19 @@ Repository convention overrides:
 
 - YYYY-MM-DD: Task-local decision and reason.
 
+## Human Feedback And Corrections
+
+| Date | Human Directive | Outcome, Scope, Execution, Or Proof Impact | Supersedes | Resolution |
+| --- | --- | --- | --- | --- |
+| YYYY-MM-DD | | | | pending \| applied \| superseded \| blocked |
+
+## Decision Promotion Review
+
+- Task-local decisions retained:
+- Lasting product or architecture decisions proposed for promotion:
+- Reusable Harness or repository rules proposed:
+- Human confirmation and outcome: pending | promoted | kept task-local | declined
+
 ## Review And Result
 
 - Review result: pending | approved | changes-required | blocked
