@@ -101,7 +101,7 @@ for reference in \
   [[ -f "$root/$reference" ]] || fail "missing skill reference: $reference"
 done
 
-for skill in engineering-execution code-review project-overview brainstorming backend-drf frontend-react mobile-react-native devops-k8s commit-code create-pr antigravity-code-review cross-code-review; do
+for skill in engineering-execution code-review project-overview brainstorming backend-drf frontend-react mobile-react-native devops-k8s commit-code create-pr captain-lead-orchestration captain-fleet-orchestration antigravity-code-review cross-code-review; do
   [[ -f "$root/.agents/skills/$skill/SKILL.md" ]] || fail "router skill is missing: $skill"
 done
 
@@ -116,6 +116,21 @@ require .agents/skills/brainstorming/SKILL.md 'Remain read-only'
 require .agents/skills/brainstorming/SKILL.md 'never edit files'
 require .agents/skills/brainstorming/SKILL.md 'Steelman the strongest case'
 require .agents/skills/brainstorming/SKILL.md 'End with the concrete decision'
+require .agents/skills/captain-lead-orchestration/SKILL.md '.harness/templates/task-lead-brief.md'
+require .agents/skills/captain-lead-orchestration/SKILL.md 'gpt-5.6-terra'
+require .agents/skills/captain-lead-orchestration/SKILL.md 'single mutating task lead'
+require .agents/skills/captain-lead-orchestration/SKILL.md 'The task lead cannot close the parent'
+require .agents/skills/captain-lead-orchestration/agents/openai.yaml 'allow_implicit_invocation: false'
+require .agents/skills/captain-fleet-orchestration/SKILL.md '.harness/templates/fleet-plan.md'
+require .agents/skills/captain-fleet-orchestration/SKILL.md 'downstream critical path'
+require .agents/skills/captain-fleet-orchestration/SKILL.md 'parallel-isolated'
+require .agents/skills/captain-fleet-orchestration/SKILL.md 'Create a new Terra High lead for every new child task'
+require .agents/skills/captain-fleet-orchestration/SKILL.md 'Do not commit, merge, rebase, or cherry-pick'
+require .agents/skills/captain-fleet-orchestration/agents/openai.yaml 'allow_implicit_invocation: false'
+require .harness/templates/task-lead-brief.md 'Correlation token'
+require .harness/templates/task-lead-brief.md 'Do not create another lead'
+require .harness/templates/fleet-plan.md '## Dependency Graph'
+require .harness/templates/fleet-plan.md '## Integration Queue'
 require .agents/skills/antigravity-code-review/SKILL.md '.harness/reviewers.json'
 require .agents/skills/antigravity-code-review/SKILL.md 'review-only by instruction rather than OS enforcement'
 require .agents/skills/antigravity-code-review/SKILL.md 'contain exactly one unique logical reviewer'
@@ -138,6 +153,8 @@ require .harness/docs/SKILL_CONTRACT.md '`antigravity-code-review`'
 require .harness/docs/SKILL_CONTRACT.md '`cross-code-review`'
 require .harness/reviewers.json '"gemini-3.6-flash-high"'
 require .harness/reviewers.json '"gpt-5.6-terra"'
+require .harness/reviewers.json '"workspace-write"'
+require .harness/reviewers.json '"reuse_across_tasks": false'
 require .harness/reviewers.json '"skip_permissions": true'
 require .harness/reviewers.json '"target_mutation_policy": "detect-and-block"'
 require .harness/reviewers.json '"sandbox": "read-only"'
@@ -145,6 +162,33 @@ require .harness/reviewers.json '"approval_policy": "never"'
 require .harness/reviewers.json '"targeted-rebuttal"'
 require .harness/reviewers.json '"max_rounds": 1'
 jq -e '
+  .task_leads.captain.enabled == true and
+  .task_leads.captain.workspace == "current-repository" and
+  .task_leads.captain.provider.kind == "codex" and
+  .task_leads.captain.provider.model == "gpt-5.6-terra" and
+  .task_leads.captain.provider.effort == "high" and
+  .task_leads.captain.runtime.sandbox == "workspace-write" and
+  .task_leads.captain.runtime.approval_policy == "never" and
+  .task_leads.captain.lifecycle.reuse_within_task == true and
+  .task_leads.captain.lifecycle.reuse_across_tasks == false and
+  .task_leads.captain.lifecycle.allow_nested_leads == false and
+  .task_leads.captain.lifecycle.fleet_workspace_override == "validated-git-worktree" and
+  .task_leads.captain.lifecycle.single_mutating_lead_per_git_worktree == true and
+  .task_leads.captain.lifecycle.allow_parallel_isolated_worktrees == true and
+  .profiles["captain-lead-orchestration"].dispatch == "single" and
+  .profiles["captain-lead-orchestration"].supervisor == "current-agent" and
+  .profiles["captain-lead-orchestration"].require_fresh_task_lead_for_new_task == true and
+  .profiles["captain-fleet-orchestration"].child_profile == "captain-lead-orchestration" and
+  .profiles["captain-fleet-orchestration"].dispatcher == "current-agent" and
+  .profiles["captain-fleet-orchestration"].scheduling.strategy == "dependency-waves" and
+  .profiles["captain-fleet-orchestration"].scheduling.max_parallel_leads == 3 and
+  .profiles["captain-fleet-orchestration"].scheduling.parallel_isolation == "git-worktree" and
+  .profiles["captain-fleet-orchestration"].scheduling.on_overlap == "serialize" and
+  .profiles["captain-fleet-orchestration"].scheduling.on_cycle == "blocked" and
+  .profiles["captain-fleet-orchestration"].integration.owner == "current-agent" and
+  .profiles["captain-fleet-orchestration"].integration.git_history_mutation == "explicit-only" and
+  .profiles["captain-fleet-orchestration"].integration.require_child_review == true and
+  .profiles["captain-fleet-orchestration"].integration.require_parent_integration_proof == true and
   .reviewers.gpt.provider.kind == "codex" and
   .reviewers.gpt.provider.model == "gpt-5.6-terra" and
   .reviewers.gpt.runtime.sandbox == "read-only" and

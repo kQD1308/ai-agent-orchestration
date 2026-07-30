@@ -1,0 +1,6 @@
+interface:
+  display_name: "Captain Fleet Orchestration"
+  short_description: "Schedule Harness task fleets safely"
+  default_prompt: "Use $captain-fleet-orchestration to schedule and execute the child tasks of Harness parent TSK-001."
+policy:
+  allow_implicit_invocation: false

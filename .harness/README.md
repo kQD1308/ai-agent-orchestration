@@ -4,7 +4,7 @@ This directory contains the repository-local engineering contract.
 
 - `docs/`: adaptive workflow, policies, execution, skill routing, proof, and review
 - `templates/`: durable planning, decomposition, decision, review, and evidence templates
-- `reviewers.json`: optional consumer-owned provider, model, Herdr, and review-profile configuration
+- `reviewers.json`: optional consumer-owned Herdr, task-lead, reviewer, model, and workflow-profile configuration
 - `tasks/`: durable multi-session or decomposed work only
 - `decisions/`: lasting product or architecture decisions
 

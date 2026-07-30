@@ -21,6 +21,8 @@ touch "$core/manage.py"
 [[ -f "$core/.agents/skills/brainstorming/SKILL.md" ]]
 [[ -f "$core/.agents/skills/brainstorming/agents/openai.yaml" ]]
 [[ ! -e "$core/.agents/skills/backend-drf" ]]
+[[ ! -e "$core/.agents/skills/captain-lead-orchestration" ]]
+[[ ! -e "$core/.agents/skills/captain-fleet-orchestration" ]]
 [[ ! -e "$core/.agents/skills/antigravity-code-review" ]]
 [[ ! -e "$core/.harness/reviewers.json" ]]
 [[ ! -e "$core/.harness/skills" ]]
@@ -44,11 +46,13 @@ printf '{"dependencies":{"react":"latest","react-dom":"latest"}}\n' >"$detected/
 [[ -f "$detected/.agents/skills/frontend-react/SKILL.md" ]]
 [[ ! -e "$detected/.agents/skills/backend-drf" ]]
 [[ ! -e "$detected/.agents/skills/create-pr" ]]
+[[ ! -e "$detected/.agents/skills/captain-lead-orchestration" ]]
+[[ ! -e "$detected/.agents/skills/captain-fleet-orchestration" ]]
 
 full="$temp/full"
 mkdir -p "$full"
 "$installer" --target "$full" --profile full >/dev/null
-for skill in engineering-execution code-review project-overview brainstorming backend-drf frontend-react mobile-react-native devops-k8s commit-code create-pr antigravity-code-review cross-code-review; do
+for skill in engineering-execution code-review project-overview brainstorming backend-drf frontend-react mobile-react-native devops-k8s commit-code create-pr captain-lead-orchestration captain-fleet-orchestration antigravity-code-review cross-code-review; do
   [[ -f "$full/.agents/skills/$skill/SKILL.md" ]]
 done
 for reference in \
@@ -59,11 +63,26 @@ for reference in \
 done
 [[ -f "$full/.agents/skills/cross-code-review/references/synthesis-contract.md" ]]
 [[ -f "$full/.agents/skills/cross-code-review/references/rebuttal-brief.md" ]]
+[[ -f "$full/.harness/templates/task-lead-brief.md" ]]
+[[ -f "$full/.harness/templates/fleet-plan.md" ]]
 [[ -x "$full/.agents/skills/antigravity-code-review/scripts/fingerprint-target.sh" ]]
 [[ -f "$full/.harness/reviewers.json" ]]
 grep -Fq '"skip_permissions": true' "$full/.harness/reviewers.json"
 grep -Fq '"target_mutation_policy": "detect-and-block"' "$full/.harness/reviewers.json"
 jq -e '
+  .task_leads.captain.provider.kind == "codex" and
+  .task_leads.captain.provider.model == "gpt-5.6-terra" and
+  .task_leads.captain.provider.effort == "high" and
+  .task_leads.captain.runtime.sandbox == "workspace-write" and
+  .task_leads.captain.lifecycle.reuse_across_tasks == false and
+  .task_leads.captain.lifecycle.single_mutating_lead_per_git_worktree == true and
+  .task_leads.captain.lifecycle.allow_parallel_isolated_worktrees == true and
+  .profiles["captain-lead-orchestration"].supervisor == "current-agent" and
+  .profiles["captain-fleet-orchestration"].child_profile == "captain-lead-orchestration" and
+  .profiles["captain-fleet-orchestration"].scheduling.strategy == "dependency-waves" and
+  .profiles["captain-fleet-orchestration"].scheduling.max_parallel_leads == 3 and
+  .profiles["captain-fleet-orchestration"].scheduling.parallel_isolation == "git-worktree" and
+  .profiles["captain-fleet-orchestration"].integration.owner == "current-agent" and
   .reviewers.gpt.provider.kind == "codex" and
   .reviewers.gpt.provider.model == "gpt-5.6-terra" and
   .reviewers.gpt.runtime.sandbox == "read-only" and
@@ -81,6 +100,10 @@ mkdir -p "$full_force"
 "$installer" --target "$full_force" --profile full --force >/dev/null
 grep -Fq '"skip_permissions": true' "$full_force/.harness/reviewers.json"
 jq -e '
+  .task_leads.captain.provider.model == "gpt-5.6-terra" and
+  .task_leads.captain.provider.effort == "high" and
+  .profiles["captain-lead-orchestration"].require_fresh_task_lead_for_new_task == true and
+  .profiles["captain-fleet-orchestration"].integration.require_parent_integration_proof == true and
   .reviewers.gpt.provider.kind == "codex" and
   .reviewers.gpt.provider.model == "gpt-5.6-terra" and
   .reviewers.gpt.runtime.sandbox == "read-only" and

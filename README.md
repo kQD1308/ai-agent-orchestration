@@ -100,23 +100,32 @@ the affected workspace:
 from the application stack. Repository conventions override generic skill
 preferences.
 
-The `full` profile also installs explicit external-review workflows:
+The `full` profile also installs explicit Herdr workflows:
+
+- `captain-lead-orchestration` dispatches one existing Harness task to a fresh
+  Codex task lead in the current Herdr workspace. The seeded lead uses
+  `gpt-5.6-terra` with high reasoning effort; the calling agent supervises the
+  Harness states and retains review and closeout authority.
+- `captain-fleet-orchestration` analyzes a Harness parent, orders children by
+  dependencies, critical path, and risk, then chooses a single lead,
+  sequential fresh leads, or parallel leads in isolated Git worktrees. Every
+  child receives a new Terra High lead and the caller owns integration proof.
 
 - `antigravity-code-review` dispatches one configured Gemini reviewer.
 - `cross-code-review` dispatches configured GPT and Gemini reviewers in
   parallel, optionally runs one targeted rebuttal round for material
   disagreements, then reconciles findings by evidence instead of voting.
 
-Both workflows read provider and model settings from
-`.harness/reviewers.json`, require a Herdr-managed caller context before review
-dispatch, and keep the current synthesizing agent read-only unless fixes are
-requested separately. The full installer seeds this consumer-owned config once
-and preserves local model choices on later installs, including `--force`
-refreshes. The seeded Agy reviewer keeps sandboxing enabled and skips
-interactive permission prompts. This combination is review-only by instruction,
-not an OS-enforced read-only filesystem; the workflow recomputes the frozen
-target fingerprint after external execution and blocks on any mutation. The
-seeded Codex reviewer uses `approval_policy: never` (translated to
+These workflows read provider and model settings from
+`.harness/reviewers.json` and require a Herdr-managed caller context before
+dispatch. The full installer seeds this consumer-owned config once and
+preserves local model choices on later installs, including `--force` refreshes.
+The task lead receives workspace-write access only for its authorized Harness
+task. The seeded Agy reviewer keeps sandboxing enabled and skips interactive
+permission prompts. This combination is review-only by instruction, not an
+OS-enforced read-only filesystem; the workflow recomputes the frozen target
+fingerprint after external execution and blocks on any mutation. The seeded
+Codex reviewer uses `approval_policy: never` (translated to
 `--ask-for-approval never`) together with an enforced read-only sandbox.
 
 Inspect detected skills with:
@@ -196,10 +205,16 @@ reuses the clone. `-Target` defaults to the current directory.
 - `full`: all bundled stack and workflow skills plus
   `.harness/reviewers.json`
 
-Existing Harness files are kept by default. An existing consumer-owned
-`.harness/reviewers.json` is preserved, including during forced refreshes. Do
+Existing Harness files are kept by default. The consumer-owned task-lead and
+reviewer settings in `.harness/reviewers.json` are preserved, including during
+forced refreshes. Do
 not combine `--force` with `--skip-existing`, or `-Force` with
 `-SkipExisting`.
+
+An existing full-profile consumer must add the
+`profiles.captain-lead-orchestration`, `profiles.captain-fleet-orchestration`,
+and `task_leads.captain` entries manually before invoking the new workflows;
+the installer does not overwrite its consumer-owned configuration.
 
 The installer appends a marked Harness block to an existing consumer-owned
 `AGENTS.md`. Force mode backs up and refreshes only that block plus selected
