@@ -133,6 +133,21 @@ Install the latest Harness from the `main` branch into the current directory:
 curl -fsSL "https://raw.githubusercontent.com/kQD1308/ai-agent-orchestration/main/scripts/install.sh?$(date +%s)" | bash
 ```
 
+From Windows PowerShell 5.1 or PowerShell 7, run the equivalent single-script
+installer and confirm non-interactively with `-Yes`:
+
+```powershell
+& ([scriptblock]::Create((irm "https://raw.githubusercontent.com/kQD1308/ai-agent-orchestration/main/scripts/install-harness.ps1"))) -Yes
+```
+
+The PowerShell script downloads the repository snapshot when invoked through
+`irm`; when run from a clone it reuses the local payload. It accepts `-Target`,
+`-Profile core|detected|full`, `-DryRun`, `-Force`, and `-SkipExisting`:
+
+```powershell
+& ([scriptblock]::Create((irm "https://raw.githubusercontent.com/kQD1308/ai-agent-orchestration/main/scripts/install-harness.ps1"))) -Profile core -DryRun -Yes
+```
+
 The bootstrap downloads the repository snapshot into a temporary directory,
 then runs the regular installer with `--target` set to the current directory.
 Pass installer options after `bash -s --` when needed:
@@ -151,6 +166,12 @@ Install the default detected profile:
 
 ```bash
 scripts/install-harness.sh --target /path/to/project
+```
+
+From a local clone on Windows:
+
+```powershell
+.\scripts\install-harness.ps1 -Target C:\path\to\project -Yes
 ```
 
 Profiles:
@@ -188,4 +209,6 @@ scripts/validate-harness.sh
 
 Validation covers documentation invariants, entry-context size, skill metadata
 and references, stack-routing fixtures, installer profiles, backup behavior,
-dry-run isolation, shell syntax, and whitespace errors.
+dry-run isolation, Bash and PowerShell installer contracts, shell syntax, and
+whitespace errors. PowerShell runtime tests run automatically when `pwsh` is
+available.

@@ -12,6 +12,7 @@ done < <(find scripts tests -type f -name '*.sh' | LC_ALL=C sort)
 tests/test-harness-contract.sh
 tests/test-skill-routing.sh
 tests/test-install-harness.sh
+tests/test-install-harness-powershell.sh
 
 git diff --check
 
