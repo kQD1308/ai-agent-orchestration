@@ -136,6 +136,7 @@ require .agents/skills/antigravity-code-review/SKILL.md 'review-only by instruct
 require .agents/skills/antigravity-code-review/SKILL.md 'contain exactly one unique logical reviewer'
 require .agents/skills/antigravity-code-review/SKILL.md 'unsupported-provider'
 require .agents/skills/antigravity-code-review/SKILL.md 'scripts/fingerprint-target.sh'
+require .agents/skills/antigravity-code-review/SKILL.md 'scripts/fingerprint-target.ps1'
 require .agents/skills/antigravity-code-review/SKILL.md 'Never ask the reviewer to write a file'
 require .agents/skills/antigravity-code-review/SKILL.md '--dangerously-skip-permissions'
 require .agents/skills/cross-code-review/SKILL.md 'Never use majority voting'
@@ -143,6 +144,9 @@ require .agents/skills/cross-code-review/SKILL.md 'references/synthesis-contract
 require .agents/skills/cross-code-review/SKILL.md 'Targeted Rebuttal Round'
 require .agents/skills/cross-code-review/SKILL.md 'skip_permissions'
 require .agents/skills/cross-code-review/SKILL.md '--ask-for-approval never'
+require .agents/skills/cross-code-review/SKILL.md 'Windows PowerShell 5.1'
+require .agents/skills/captain-lead-orchestration/SKILL.md 'Windows PowerShell 5.1'
+require .agents/skills/captain-fleet-orchestration/SKILL.md 'Windows PowerShell 5.1'
 require .agents/skills/cross-code-review/references/synthesis-contract.md 'max_rounds'
 require .agents/skills/cross-code-review/references/synthesis-contract.md 'explicit repository root'
 require .agents/skills/cross-code-review/references/synthesis-contract.md '## Target Stability Gate'
@@ -151,6 +155,7 @@ require .agents/skills/cross-code-review/references/rebuttal-brief.md 'debate_ro
 require .agents/skills/cross-code-review/references/rebuttal-brief.md 'target_fingerprint_algorithm=git-review-target-v1'
 require .harness/docs/SKILL_CONTRACT.md '`antigravity-code-review`'
 require .harness/docs/SKILL_CONTRACT.md '`cross-code-review`'
+require .harness/docs/SKILL_CONTRACT.md 'PowerShell 5.1 and PowerShell 7'
 require .harness/reviewers.json '"gemini-3.6-flash-high"'
 require .harness/reviewers.json '"gpt-5.6-terra"'
 require .harness/reviewers.json '"workspace-write"'
@@ -202,8 +207,12 @@ require .harness/templates/reviewer-brief.md 'target_fingerprint_algorithm=git-r
 [[ ! -e "$root/.harness/skills" ]] || fail 'legacy .harness/skills payload still exists'
 
 fingerprint_script="$root/.agents/skills/antigravity-code-review/scripts/fingerprint-target.sh"
+fingerprint_powershell_script="$root/.agents/skills/antigravity-code-review/scripts/fingerprint-target.ps1"
 [[ -x "$fingerprint_script" ]] || fail 'target fingerprint helper is missing or not executable'
+[[ -f "$fingerprint_powershell_script" ]] || fail 'PowerShell target fingerprint helper is missing'
 bash -n "$fingerprint_script"
+grep -Fq 'git-review-target-v1' "$fingerprint_powershell_script" || \
+  fail 'PowerShell target fingerprint helper lacks the canonical algorithm marker'
 
 fingerprint_temp="$(mktemp -d)"
 trap 'rm -rf "$fingerprint_temp"' EXIT

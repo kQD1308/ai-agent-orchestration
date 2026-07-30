@@ -66,6 +66,7 @@ done
 [[ -f "$full/.harness/templates/task-lead-brief.md" ]]
 [[ -f "$full/.harness/templates/fleet-plan.md" ]]
 [[ -x "$full/.agents/skills/antigravity-code-review/scripts/fingerprint-target.sh" ]]
+[[ -f "$full/.agents/skills/antigravity-code-review/scripts/fingerprint-target.ps1" ]]
 [[ -f "$full/.harness/reviewers.json" ]]
 grep -Fq '"skip_permissions": true' "$full/.harness/reviewers.json"
 grep -Fq '"target_mutation_policy": "detect-and-block"' "$full/.harness/reviewers.json"

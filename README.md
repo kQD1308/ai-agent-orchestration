@@ -188,6 +188,14 @@ From a local clone:
 The remote PowerShell command downloads a repository snapshot; the local script
 reuses the clone. `-Target` defaults to the current directory.
 
+The full profile's `cross-code-review`, `captain-lead-orchestration`, and
+`captain-fleet-orchestration` workflows run natively in Windows PowerShell 5.1
+and PowerShell 7 when Herdr, Git, Codex, and the configured reviewer providers
+are available. Cross-review selects the bundled
+`fingerprint-target.ps1` helper and does not require Git Bash or WSL. Captain
+Fleet passes Windows and UNC worktree paths as native arguments rather than
+shell command strings.
+
 | Option | Description |
 | --- | --- |
 | `-Target PATH`, `-Directory PATH` | Install into `PATH`; defaults to the current directory. |

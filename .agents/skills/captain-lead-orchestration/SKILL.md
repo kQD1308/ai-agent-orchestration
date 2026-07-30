@@ -76,6 +76,25 @@ Harness task artifacts or completion gates.
    `workspace-write` sandbox, and `approval_policy: never` translated to native
    provider arguments after the Herdr `--` separator.
 
+### Windows PowerShell Runtime
+
+Support Windows PowerShell 5.1 and PowerShell 7 without requiring Bash or WSL.
+In a PowerShell caller pane:
+
+- resolve `herdr`, `codex`, and `git` with `Get-Command` and reject missing
+  dependencies before changing panes;
+- read injected Herdr identity from `$env:HERDR_WORKSPACE_ID`,
+  `$env:HERDR_TAB_ID`, and `$env:HERDR_PANE_ID`;
+- use resolved absolute paths, `Join-Path`, and PowerShell argument arrays or
+  the call operator so spaces and Windows separators remain one argument; and
+- avoid POSIX exports, command substitution, process substitution, `/tmp`,
+  executable-bit assumptions, and `&&`/`||` control flow.
+
+Pass provider-native arguments after Herdr's literal `--` separator in both
+shell families. A PowerShell lead remains a native PowerShell workflow even
+when Git for Windows uses its own internal helpers. Return `blocked` rather
+than silently relaunching the task through Git Bash or WSL.
+
 ## Build And Dispatch The Lead Brief
 
 Read `.harness/templates/task-lead-brief.md` and fill every field in working

@@ -110,6 +110,23 @@ a completion requirement.
    by the current supervising agent and return `blocked` when no authorized
    non-history-mutating integration path is credible.
 
+### Windows PowerShell Worktrees
+
+Support Windows PowerShell 5.1 and PowerShell 7 without requiring Bash or WSL.
+Resolve `herdr`, `codex`, and `git` with `Get-Command` before scheduling a wave.
+Create and inspect worktrees with native `git` argument arrays, resolved
+absolute paths, and `Join-Path`; never construct a command string whose spaces,
+drive letter, UNC prefix, or backslashes can be re-parsed as separate
+arguments. Normalize `git rev-parse --git-common-dir` results with
+`[System.IO.Path]::GetFullPath` and compare them case-insensitively on Windows.
+
+Use the caller's concurrent execution surface for a parallel wave. Do not use
+Bash background jobs, command/process substitution, `/tmp`, executable-bit
+assumptions, or `&&`/`||` control flow in a PowerShell pane. Preserve each
+returned Herdr pane ID and worktree path as data rather than recovering them by
+parsing a formatted layout. Return `blocked` rather than silently relaunching a
+wave through Git Bash or WSL.
+
 ## Dispatch Fresh Captain Leads
 
 1. Invoke the `captain-lead-orchestration` contract once per selected child.

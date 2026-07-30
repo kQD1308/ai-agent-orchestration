@@ -75,6 +75,10 @@ try {
     Assert-FileContent -Path $reviewers -Text '"sandbox": "workspace-write"'
     Assert-True (Test-Path (Join-Path $full '.harness/templates/task-lead-brief.md') -PathType Leaf) 'Full profile omitted task lead brief'
     Assert-True (Test-Path (Join-Path $full '.harness/templates/fleet-plan.md') -PathType Leaf) 'Full profile omitted fleet plan'
+    Assert-True (Test-Path (Join-Path $full '.agents/skills/antigravity-code-review/scripts/fingerprint-target.ps1') -PathType Leaf) 'Full profile omitted native PowerShell fingerprint helper'
+    Assert-FileContent -Path (Join-Path $full '.agents/skills/cross-code-review/SKILL.md') -Text 'Windows PowerShell 5.1'
+    Assert-FileContent -Path (Join-Path $full '.agents/skills/captain-lead-orchestration/SKILL.md') -Text 'Windows PowerShell 5.1'
+    Assert-FileContent -Path (Join-Path $full '.agents/skills/captain-fleet-orchestration/SKILL.md') -Text 'Windows PowerShell 5.1'
     Assert-FileContent -Path $reviewers -Text '"target_mutation_policy": "detect-and-block"'
     [System.IO.File]::WriteAllText($reviewers, '{"consumer_model":"keep-me"}')
     & $Installer -Target $full -Profile full -Force -Yes | Out-Null
