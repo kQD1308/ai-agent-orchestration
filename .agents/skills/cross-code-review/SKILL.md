@@ -38,6 +38,22 @@ reviewer the other's prompt response, findings, or expected verdict.
 Stop implementation activity until both reports are collected or the review
 is explicitly abandoned and restarted against a new fingerprint.
 
+## Select The Native Shell Path
+
+Keep orchestration native to the caller pane. In Windows PowerShell 5.1 or
+PowerShell 7, use the PowerShell fingerprint command required by the
+Antigravity skill and invoke Herdr, Agy, Codex, and Git with PowerShell argument
+boundaries. Read injected context through `$env:HERDR_*`; do not require Bash,
+WSL, POSIX executable bits, `/tmp`, command substitution, process substitution,
+or POSIX control operators. In a POSIX pane, use the Bash helper and existing
+POSIX conventions.
+
+Freeze and rerun the same shell-native command for every stability gate. A
+review package created with the PowerShell helper must keep that exact
+PowerShell command through collection, rebuttal, and synthesis. Return
+`blocked` when the helper or a configured provider is unavailable in the
+current shell instead of silently crossing into another shell.
+
 ## Resolve Session And Reviewer Panes
 
 Apply the current-context and fallback-session rules from the Antigravity review
@@ -75,7 +91,9 @@ the invalid configuration.
 
 1. Submit both completed briefs concurrently when the execution surface
    supports it. Keep stdout, state, correlation, and recovery attributable to
-   each reviewer.
+   each reviewer. Do not express concurrency with Bash background syntax in a
+   PowerShell pane; use the caller's concurrent tool surface or distinct Herdr
+   prompt operations.
 2. Use `agent prompt --wait` with the configured timeout. Do not use another
    reviewer's completion to infer that both have settled.
 3. For each stalled, timed-out, or blocked reviewer, inspect its state and

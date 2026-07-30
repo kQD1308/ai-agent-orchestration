@@ -33,13 +33,16 @@ contract. Keep `.agents/skills/code-review/SKILL.md` and
    untracked changes; when the worktree is clean, establish the branch base
    from repository evidence rather than guessing.
 2. Record the repository root, target kind, resolved base and head, and changed
-   files. Generate the target fingerprint with the bundled read-only
-   `scripts/fingerprint-target.sh` helper and record algorithm
-   `git-review-target-v1`, the exact reproduction command, and its output. Use
-   `--head WORKING_TREE` for staged, unstaged, and untracked changes or the
-   resolved head SHA for a commit range. Do not invent or substitute another
-   fingerprint algorithm. Stop implementation activity while the review is in
-   flight.
+   files. Generate the target fingerprint with the bundled read-only helper
+   native to the caller shell: use `scripts/fingerprint-target.ps1` from
+   Windows PowerShell or PowerShell 7, and `scripts/fingerprint-target.sh` from
+   a POSIX shell. Both implement `git-review-target-v1`; record the exact
+   reproduction command and its output. Use `-Head WORKING_TREE` in PowerShell
+   or `--head WORKING_TREE` in a POSIX shell for staged, unstaged, and untracked
+   changes, and use the resolved head SHA for a commit range. Do not invoke
+   Bash, WSL, or a different fingerprint implementation as a silent PowerShell
+   fallback. Do not invent or substitute another fingerprint algorithm. Stop
+   implementation activity while the review is in flight.
 3. Record the accepted outcome, scope, non-goals, applicable contracts,
    implementation summary, exact validation evidence, gaps, request ID, review
    package ID, and a fresh correlation token.
@@ -60,6 +63,12 @@ contract. Keep `.agents/skills/code-review/SKILL.md` and
    first listed session, stop another session, or delete session state.
 4. Verify installed Herdr compatibility and the configured protocol before any
    pane split or agent start.
+
+On Windows, remain in the current PowerShell pane and invoke native executables
+with PowerShell argument boundaries (for example, `& herdr ...`). Read Herdr
+context from `$env:HERDR_WORKSPACE_ID`, `$env:HERDR_TAB_ID`, and
+`$env:HERDR_PANE_ID`; do not translate POSIX exports, command substitution,
+process substitution, or shell control operators into the dispatch path.
 
 ## Start Or Reuse The Reviewer
 

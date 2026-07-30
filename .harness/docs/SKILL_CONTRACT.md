@@ -87,6 +87,13 @@ corresponding provider or cross-model review. Read external task-lead, reviewer,
 model, and Herdr policy from `.harness/reviewers.json`; do not infer external
 dispatch authority from the ordinary mandatory `code-review` gate.
 
+The cross-review, Captain Lead, and Captain Fleet workflows support Windows
+PowerShell 5.1 and PowerShell 7 as native caller shells. Keep commands,
+environment access, paths, and concurrency native to the current pane rather
+than silently falling back to Bash or WSL. Cross-review must use the bundled
+PowerShell implementation of `git-review-target-v1` for every stability gate
+when its package originates in PowerShell.
+
 ## Applicable Rule Compilation
 
 After loading the selected skills, copy only task-relevant rules into the Task
